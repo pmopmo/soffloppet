@@ -1,15 +1,19 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import descriptionsJson from "../../content/historiska-lopp/bildbeskrivningar.json";
 import archive from "../../content/historiska-lopp/soffloppet.json";
 import {
   type ArchiveEntry,
   buildHistoricalSeedSql,
+  type ImageDescriptions,
   parseArchiveDate,
   slugify,
 } from "../scripts/historical-seed";
 import committedSql from "../seed/historiska-lopp.sql?raw";
+import { imageAltText } from "../src/domain/images";
 
 const entries = archive as ArchiveEntry[];
+const descriptions = descriptionsJson as ImageDescriptions;
 
 interface ArchiveRow {
   source_ref: string;
@@ -34,6 +38,8 @@ interface ArchiveRow {
   license_url: string | null;
   source_url: string;
   review_status: string;
+  medium: string | null;
+  description: string | null;
 }
 
 async function loadArchive(): Promise<ArchiveRow[]> {
@@ -41,7 +47,8 @@ async function loadArchive(): Promise<ArchiveRow[]> {
     `SELECT e.source_ref, e.slug, e.title, e.kind, e.status, e.year, e.starts_on, e.ends_on,
             e.date_precision, e.date_label, e.retroactive, e.fictional,
             p.display_name AS participant, r.status AS result_status, r.duration_seconds, r.report,
-            i.local_path, i.credit, i.license, i.license_url, i.source_url, i.review_status
+            i.local_path, i.credit, i.license, i.license_url, i.source_url, i.review_status,
+            i.medium, i.description
      FROM events e
      JOIN results r ON r.event_id = e.id
      JOIN participants p ON p.id = r.participant_id
@@ -54,7 +61,7 @@ async function loadArchive(): Promise<ArchiveRow[]> {
 
 describe("historical races seed (content/historiska-lopp)", () => {
   it("is up to date with soffloppet.json (run `npm run seed:generate` if this fails)", () => {
-    expect(committedSql).toBe(buildHistoricalSeedSql(entries));
+    expect(committedSql).toBe(buildHistoricalSeedSql(entries, descriptions));
   });
 
   it("stores all 32 entries as closed, retroactive, fictional historical events", async () => {
@@ -169,6 +176,48 @@ describe("historical races seed (content/historiska-lopp)", () => {
   });
 });
 
+describe("image alt texts", () => {
+  it("has a medium and a description for every image, of a screen-reader-friendly length", async () => {
+    const rows = await loadArchive();
+    for (const r of rows) {
+      expect(r.medium, r.source_ref).toBeTruthy();
+      expect(r.description, r.source_ref).toBeTruthy();
+      const alt = imageAltText(
+        { medium: r.medium ?? "", description: r.description ?? "", credit: r.credit },
+        r.date_label,
+      );
+      expect(alt.length, `${r.source_ref}: ${alt}`).toBeLessThanOrEqual(300);
+      expect(alt).not.toContain("http");
+      expect(alt).not.toContain(r.license === "Public domain" ? "Public domain" : r.license);
+    }
+  });
+
+  it("composes type, date and credit before the description", () => {
+    expect(
+      imageAltText(
+        { medium: "Målning", credit: "Jacques-Louis David", description: "Madame Récamier vilar" },
+        "1800",
+      ),
+    ).toBe("Målning, 1800, Jacques-Louis David. Madame Récamier vilar.");
+    expect(imageAltText({ medium: "Fotografi", credit: "X", description: "Y." }, "Mars 1967")).toBe(
+      "Fotografi, mars 1967, X. Y.",
+    );
+  });
+
+  it("refuses to generate the seed when a description is missing or unknown", () => {
+    const { "arkiv-005": _missing, ...withoutOne } = descriptions;
+    expect(() => buildHistoricalSeedSql(entries, withoutOne)).toThrow(
+      /arkiv-005: missing image description/,
+    );
+    expect(() =>
+      buildHistoricalSeedSql(entries, {
+        ...descriptions,
+        "arkiv-999": { medium: "x", description: "y" },
+      }),
+    ).toThrow(/unknown id/);
+  });
+});
+
 describe("archive date parser and slugs", () => {
   it("rejects dates it does not understand instead of guessing", () => {
     expect(() => parseArchiveDate("Tidigt 1900-tal")).toThrow(/Unrecognised/);
@@ -178,7 +227,11 @@ describe("archive date parser and slugs", () => {
   it("refuses entries whose date disagrees with year_start/year_end", () => {
     const [first] = entries;
     if (!first) throw new Error("archive is empty");
-    expect(() => buildHistoricalSeedSql([{ ...first, year_end: 1801 }])).toThrow(/disagrees/);
+    expect(() =>
+      buildHistoricalSeedSql([{ ...first, year_end: 1801 }], {
+        [first.id]: descriptions[first.id] ?? "",
+      }),
+    ).toThrow(/disagrees/);
   });
 
   it("makes ASCII slugs from Swedish titles", () => {
