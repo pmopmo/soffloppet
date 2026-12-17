@@ -10,12 +10,19 @@ Last updated: 2026-12-17. **Status: stage 1 done (2026-12-17). Waiting for the o
   migration `0001_init.sql` (spec §4 + `style`, `idempotency_key`, `bib_counters`), seed for
   Mellandagsvilan 2026 with four classes, a Swedish home page with the fictional notice,
   `/healthz`, a 404 page, security headers, 19 tests on workerd + local D1, a CI workflow, and a README.
+- **Historical races (2026-12-17, owner request):** the owner's archive (`content/historiska-lopp/`,
+  32 fictional races from 1800–1967, with images and licences) is committed unchanged. It is loaded as
+  seed and test data: `seed/historiska-lopp.sql` is generated from `soffloppet.json` by
+  `npm run seed:generate`. The schema now holds historical events, results without a finishing
+  time, fuzzy dates, and image credit and licence. 31 tests now (12 new).
 
 ## Stage 1: what is verified
 - `npm run check` is green locally: Biome lint, `wrangler types --check` + `tsc`, 19 Vitest tests, and the esbuild bundle.
 - The tests run inside workerd against a real local D1, using the real migration and the real seed file. Every test starts from a freshly seeded database.
 - Covered so far: seed content and idempotency; CHECK constraints (slug, status, dates); unique bib number and idempotency key per event; two people with the same name are allowed; **a D1 batch rolls back completely when one statement fails** (the basis for bib allocation in stage 2); Swedish date formatting; the registration window in Swedish time (closes at 31 Dec 23:59 CET); manual close and draft hiding; HTML escaping; home page content and security headers; 404, health check, 405.
 - Smoke test through `wrangler dev` on 127.0.0.1:8787: `/` 200 with the event, dates, CTA and fictional notice; CSS, favicon and robots.txt served as assets; `/finns-inte` 404. It listens on 127.0.0.1 only.
+- Historical seed: a test fails if `seed/historiska-lopp.sql` is out of date with `soffloppet.json`. All 32 entries round-trip exactly (åäö, é, ’, ”, the longest title at 36 characters). They are stored as `historical` + `closed` + retroactive + fictional. No entry has a finishing time. Every fuzzy-date form is covered (day, month, "Sommaren", year, year range, "Omkring", "X eller Y"), and the parser refuses unknown forms instead of guessing. The licence counts match the README, and only arkiv-027 is flagged `needs_owner_check`. The two "Damen i blått" are separate participants. Historical events can't be opened (CHECK constraint) and never show on the home page.
+- After the change: local D1 reset, migrated and seeded (1 race + 32 historical); smoke test on 127.0.0.1:8787 OK.
 - **Not verified:** the CI workflow has never run (there's no remote). It mirrors `npm run check`, which is green locally.
 
 ## Stage 1: decisions and deviations (with reasons)
@@ -27,6 +34,15 @@ Last updated: 2026-12-17. **Status: stage 1 done (2026-12-17). Waiting for the o
 - **No `run_worker_first`.** Only CSS, the favicon and robots.txt live in `public/`; all HTML comes from the Worker. `robots.txt` disallows `/anmalan/` (private pages).
 - **The home page features** the next event that hasn't ended, otherwise the latest past one. Drafts are never shown. The CTA links to `/lopp/:slug/anmalan`, which arrives in stage 2 (404 until then).
 - **Design:** temporary concept palette, with tokens at the top of `public/styles.css`. Not a design decision.
+
+### Historical races: data model decisions
+- **Migration 0001 was amended in place, not followed by a 0002.** It had only ever been applied to the local dev database (no D1 exists in Cloudflare yet), and changing CHECK constraints in SQLite would need a full table rebuild. **From the first remote apply on, migrations are append-only.** After pulling this change, run `npm run db:reset:local`.
+- **Historical races are events** with `kind = 'historical'`. The schema forces them to `status = 'closed'`, so they can never take registrations. `retroactive` and `fictional` are stored per event, and `source_ref` keeps the archive ID (`arkiv-001`…). `year` now allows 1800–2100.
+- **Fuzzy dates:** `starts_on`/`ends_on` stay real ISO dates, covering the whole possible span ("Omkring 1879" → 1879-01-01…1879-12-31), so sorting and filtering work. `date_precision` (day/month/season/year/approximate) says how exact they are, and `date_label` holds the owner's text, which is what gets shown. Any precision other than `day` requires a label.
+- **A new `results` table** (spec stage 5, prepared now because the archive needs it): one row per participant and event. `duration_seconds` is nullable ("Samtliga sluttider saknas"), `status` is ongoing/finished, there's a short report, and `registration_id` is NULL for historical entries.
+- **A new `images` table:** local path (relative to `content/`), credit, licence, `license_url`, `source_url`, the original URL (provenance only, never hotlinked) and `review_status`. Any licence outside Public domain / CC0 / CC BY / CC BY-SA is set to `needs_owner_check`; that's only arkiv-027 ("No known restrictions"). In the JSON, `license_url` for public-domain images points to the Wikimedia source page, not a licence deed. It's stored as given.
+- **One participant per entry,** even when names repeat (spec §4: never merge by name).
+- **Nothing is shown publicly yet.** Images stay in `content/` and aren't served. The "Historiska resultat" page waits for the owner's approval (README in the archive).
 
 ## Spec review against the platform today
 
@@ -83,14 +99,18 @@ Event page, form (server-side + HTML validation; the "I have the right to use th
 Start certificate (A4), bib (A5/A4) and the gift variant, using an embedded open-licence font (e.g. Inter, OFL). Per question 1. Tests: `%PDF` header, MIME type, page size, åäö, long names.
 
 ### Stage 4 (outline): hardening and launch prep
-Rate limiting, an accessibility pass, a privacy/retention page, deletion of a registration via the private link, a backup/restore runbook (Time Travel + `d1 export`), staging/prod environments in wrangler.jsonc, and a deploy runbook for the owner.
+Rate limiting, an accessibility pass, a privacy/retention page, deletion of a registration via the private link, a backup/restore runbook (Time Travel + `d1 export`), staging/prod environments in wrangler.jsonc, and a deploy runbook for the owner. The remote seed now has two files (the race and the historical archive).
+
+### Later, only after the owner approves it: "Historiska resultat" archive page
+Serve the downsized images as static assets (copied from `content/` at build time, never hotlinked). Show credit, licence and a source link next to every image, plus the "påhittat" notice. Hold back any image with `review_status = 'needs_owner_check'` until the owner has checked it. Results without a time are shown as "Godkänd i efterhand" or similar (copy to be decided).
 
 ## How to run (local)
 ```sh
 cd app
 npm install
-npm run db:migrate:local && npm run db:seed:local
+npm run db:migrate:local && npm run db:seed:local   # or: npm run db:reset:local
 npm run dev        # open http://127.0.0.1:8787
+npm run seed:generate   # after content/historiska-lopp/soffloppet.json changes
 npm run check      # lint, type check, tests, build
 ```
 More details are in `app/README.md`.
@@ -100,10 +120,13 @@ More details are in `app/README.md`.
 - **Price of the Rate Limiting binding:** the docs don't state it. The owner checks before launch.
 - **Upgrades:** pdf-lib is unmaintained (stage 3). TypeScript 7 / typescript-eslint compatibility doesn't matter (we use Biome), but TS stays on 6.0 until Wrangler's types are confirmed on 7.
 - **`compatibility_date` is 2026-12-01.** Bump it on purpose, not automatically.
+- **Real people in the archive (for the owner to decide before the archive page is published):** some entries name real people in a joke result, e.g. Jane Morris, Fritz Lang and Thea von Harbou, Lauri Pihkala and Shirley Zwerus. Some may still be alive or have living close relatives. Spec FR-07 (no public names without consent) is written for registrations, not for editorial content, but it's worth a deliberate decision. Nothing is published in stage 1.
+- **Share-alike images** (arkiv-029–032): the copies are already downsized, which counts as an adaptation, so they stay under the same CC BY-SA licence. That's recorded per image.
 - **Open question for stage 2 (default if no answer):** maximum name length is 60 characters in the schema. Docs 03/04 suggested 30–50. *Default: keep 60 for the start certificate name; long names get tested in the PDF in stage 3.*
 
 ## Manual steps for the owner (later)
 - Create the D1 database: `cd app && npx wrangler d1 create soffloppet-app-dev` (and a prod one in stage 4). Paste the ID into `app/wrangler.jsonc`, replacing the all-zero placeholder.
-- Apply migrations and the seed remotely: `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler d1 execute DB --remote --file seed/mellandagsvilan-2026.sql`.
+- Apply migrations and the seed remotely: `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler d1 execute DB --remote --file seed/mellandagsvilan-2026.sql` and `npx wrangler d1 execute DB --remote --file seed/historiska-lopp.sql`.
+- Check the terms for arkiv-027 (State Library of NSW, "No known restrictions") before the archive page goes public.
 - Apply migrations remotely, deploy, and attach the domain. I am not allowed to do these.
 - Add a git remote and push. Configure CI secrets only if CI should deploy (not planned).
