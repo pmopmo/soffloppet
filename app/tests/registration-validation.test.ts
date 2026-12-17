@@ -58,9 +58,29 @@ describe("registration validation", () => {
   it("limits names to 60 code points (what SQLite counts), not UTF-16 units", () => {
     expect(errorsFor({ displayName: "Å".repeat(60) })).toEqual({});
     expect(errorsFor({ displayName: "Å".repeat(61) })).toHaveProperty("displayName");
-    // 30 emoji are 60 UTF-16 units but 30 code points: allowed.
-    expect(codePointLength("🛋️".repeat(10))).toBe(20);
-    expect(errorsFor({ displayName: `Soffan ${"🛋".repeat(30)}` })).toEqual({});
+    // An emoji is 2 UTF-16 units but 1 code point.
+    expect(codePointLength("🛋".repeat(30))).toBe(30);
+  });
+
+  it("accepts every Latin name the certificate can print", () => {
+    for (const ok of [
+      "Łucja Šťastná",
+      "Zoë D’Arcy",
+      "Jürgen Ødegård",
+      "Siobhán Ó Súilleabháin",
+      "Ægir Þórsson",
+    ]) {
+      expect(errorsFor({ displayName: ok }), ok).toEqual({});
+    }
+  });
+
+  it("rejects names the certificate cannot print, naming the characters", () => {
+    const e = errorsFor({ displayName: "Soffan 🛋 王" });
+    expect(e.displayName).toContain("kan skrivas ut på startbeviset");
+    expect(e.displayName).toContain("🛋");
+    expect(e.displayName).toContain("王");
+    expect(errorsFor({ displayName: "Дмитрий" })).toHaveProperty("displayName");
+    expect(errorsFor({ greeting: "God jul 🎄" }).greeting).toContain("gåvobeviset");
   });
 
   it("rejects control, zero-width and bidi-override characters", () => {

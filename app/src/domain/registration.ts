@@ -1,6 +1,7 @@
 // Validation of the registration form (FR-03). Runs on the server; the form's HTML attributes
 // (required, maxlength) give the same rules in the browser without JavaScript.
 
+import { unprintableChars } from "../pdf/render";
 import type { RaceClass } from "./events";
 import { TOKEN_PATTERN } from "./tokens";
 
@@ -47,7 +48,12 @@ export const codePointLength = (s: string): number => [...s].length;
 function checkText(
   raw: string,
   max: number,
-  label: { empty: string; tooLong: string; invalid: string },
+  label: {
+    empty: string;
+    tooLong: string;
+    invalid: string;
+    unprintable: (chars: string) => string;
+  },
   required: boolean,
 ): { value: string | null; error?: string } {
   if (FORBIDDEN_CHARS.test(raw.replace(/[\t\r\n]/g, " ")))
@@ -56,6 +62,9 @@ function checkText(
   if (value === "") return required ? { value: null, error: label.empty } : { value: null };
   if (codePointLength(value) > max) return { value: null, error: label.tooLong };
   if (!/\p{L}|\p{N}/u.test(value)) return { value: null, error: label.invalid };
+  // Everything must be printable on the PDFs (Latin subset of the embedded font, stage 3).
+  const bad = unprintableChars(value);
+  if (bad.length > 0) return { value: null, error: label.unprintable(bad.slice(0, 3).join(" ")) };
   return { value };
 }
 
@@ -73,6 +82,8 @@ export function validateRegistration(
       tooLong: `Namnet får vara högst ${NAME_MAX} tecken.`,
       invalid:
         "Namnet innehåller tecken som inte kan skrivas ut. Använd bokstäver, siffror och vanliga skiljetecken.",
+      unprintable: (chars) =>
+        `Namnet innehåller tecken som inte kan skrivas ut på startbeviset (${chars}). Använd latinska bokstäver, till exempel å, ä, ö, é, ü eller ł.`,
     },
     true,
   );
@@ -92,6 +103,8 @@ export function validateRegistration(
       empty: "",
       tooLong: `Hälsningen får vara högst ${GREETING_MAX} tecken.`,
       invalid: "Hälsningen innehåller tecken som inte kan skrivas ut.",
+      unprintable: (chars) =>
+        `Hälsningen innehåller tecken som inte kan skrivas ut på gåvobeviset (${chars}). Använd latinska bokstäver.`,
     },
     false,
   );
