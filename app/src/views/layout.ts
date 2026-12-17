@@ -39,7 +39,7 @@ ${body}
 <footer class="site-footer">
   <div class="container">
     <p class="fiction-notice"><strong>Observera:</strong> Soffloppet är ett fiktivt evenemang och ett skämt. ${ORGANISER} finns inte på riktigt. Ingen fysisk aktivitet krävs, och ingen bör förväntas.</p>
-    <p class="site-footer__meta">© ${SITE_NAME}. Anmälan är gratis. Inga konton, inga betalningar, ingen spårning.</p>
+    <p class="site-footer__meta">© ${SITE_NAME}. Anmälan är gratis. Inga konton, inga betalningar, ingen spårning. <a href="/integritet">Integritet och personuppgifter</a></p>
   </div>
 </footer>
 </body>

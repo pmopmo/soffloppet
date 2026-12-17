@@ -125,7 +125,7 @@ ${
     </div>
   </div>
 
-  <p class="hint">Vi sparar bara namnet och dina val ovan, inga kontaktuppgifter. Inga namn visas offentligt.</p>
+  <p class="hint">Vi sparar bara namnet och dina val ovan, inga kontaktuppgifter. Inga namn visas offentligt. <a href="/integritet">Så hanterar vi uppgifterna</a>.</p>
   <p><button class="button" type="submit">Skicka anmälan</button></p>
 </form>
 </div>`;

@@ -350,6 +350,33 @@ button.button {
   display: grid;
   gap: var(--space-3);
 }
+.button--danger {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: #fff;
+}
+.button--danger:hover {
+  background: #8c1d17;
+}
+.danger-zone {
+  border-top: 2px solid var(--color-border);
+  padding-top: var(--space-4);
+  margin-top: var(--space-5);
+}
+.danger-zone form {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.prose {
+  max-width: 42rem;
+}
+.prose h2 {
+  margin-top: var(--space-5);
+}
+.prose .lead {
+  font-size: 1.15rem;
+}
 .button--secondary {
   background: var(--color-bg);
   color: var(--color-primary);

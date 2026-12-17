@@ -45,6 +45,19 @@ export async function confirmationPage(request: Request, env: Env, publicId: str
     <li><a class="button button--secondary" href="${pdf("gavobevis")}">Gåvobevis (PDF, A4)</a> <span class="hint">Om du ger bort startplatsen${reg.greeting ? ", med din hälsning" : ""}.</span></li>
   </ul>
 </section>
+
+<section id="radera" class="danger-zone" aria-labelledby="delete-title">
+  <h2 id="delete-title">Radera anmälan</h2>
+  <p>Ångrat dig? Då tar vi bort anmälan och deltagarens namn direkt. Det går inte att ångra, och länken och utskrifterna slutar fungera. Läs mer om <a href="/integritet">hur vi hanterar uppgifterna</a>.</p>
+  <form method="post" action="${base}/radera">
+    <input type="hidden" name="token" value="${token}">
+    <div class="choice">
+      <input type="checkbox" id="confirm-delete" name="confirm" value="ja" required>
+      <label for="confirm-delete">Ja, radera anmälan för ${reg.displayName}</label>
+    </div>
+    <button type="submit" class="button button--danger">Radera anmälan</button>
+  </form>
+</section>
 </div>`;
   return markPrivate(htmlResponse(page({ title: "Anmälan bekräftad", body })));
 }

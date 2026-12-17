@@ -154,3 +154,56 @@ export async function createRegistration(
   }
   return { publicId, created: true };
 }
+
+/**
+ * Deletes a registration and its participant for good (spec §5: deletion via the private
+ * link). Not a soft delete: the name and greeting are gone from the live database at once,
+ * and from Time Travel history after its retention window (7 days on Workers Free).
+ * The bib number is not reused: the counter only moves forward.
+ */
+export async function deleteRegistration(db: D1Database, publicId: string): Promise<boolean> {
+  const row = await db
+    .prepare("SELECT id, participant_id FROM registrations WHERE public_id = ?1")
+    .bind(publicId)
+    .first<{ id: string; participant_id: string }>();
+  if (!row) return false;
+  await db.batch([
+    db.prepare("DELETE FROM results WHERE registration_id = ?1").bind(row.id),
+    db.prepare("DELETE FROM registrations WHERE id = ?1").bind(row.id),
+    db
+      .prepare(
+        `DELETE FROM participants WHERE id = ?1
+           AND NOT EXISTS (SELECT 1 FROM registrations WHERE participant_id = ?1)
+           AND NOT EXISTS (SELECT 1 FROM results WHERE participant_id = ?1)`,
+      )
+      .bind(row.participant_id),
+  ]);
+  return true;
+}
+
+/**
+ * Retention (privacy page): deletes registrations of races that ended more than
+ * `retentionDays` days before `today` (YYYY-MM-DD), plus participants left without any
+ * registration or result. Historical archive entries have results but no registrations,
+ * so they are never touched. Runs as one transaction. Returns the number of registrations.
+ */
+export async function purgeExpiredRegistrations(
+  db: D1Database,
+  today: string,
+  retentionDays: number,
+): Promise<number> {
+  const expired = `SELECT r.id FROM registrations r JOIN events e ON e.id = r.event_id
+                   WHERE e.kind = 'race' AND e.ends_on < date(?1, '-' || ?2 || ' days')`;
+  const results = await db.batch([
+    db
+      .prepare(`DELETE FROM results WHERE registration_id IN (${expired})`)
+      .bind(today, retentionDays),
+    db.prepare(`DELETE FROM registrations WHERE id IN (${expired})`).bind(today, retentionDays),
+    db.prepare(
+      `DELETE FROM participants
+       WHERE NOT EXISTS (SELECT 1 FROM registrations r WHERE r.participant_id = participants.id)
+         AND NOT EXISTS (SELECT 1 FROM results s WHERE s.participant_id = participants.id)`,
+    ),
+  ]);
+  return results[1]?.meta.changes ?? 0;
+}
