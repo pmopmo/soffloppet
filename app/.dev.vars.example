@@ -1,2 +1,9 @@
-# Local-only variables for `wrangler dev`. Copy to .dev.vars (git-ignored).
-# Stage 1 needs none. Never put real secrets in this example file.
+# Local overrides for `wrangler dev` (copy to .dev.vars, which git ignores).
+# The app needs NO secrets: no API keys, no tokens. Everything is in wrangler.jsonc.
+# Only non-secret settings can be overridden here, for example:
+
+# Shown on /integritet as the deletion contact.
+# CONTACT_EMAIL=someone@example.org
+
+# Days after a race ends before its registrations are deleted by the daily cron job.
+# RETENTION_DAYS=90

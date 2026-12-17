@@ -19,6 +19,9 @@ npm run dev              # http://127.0.0.1:8787 (localhost only)
 ```
 `npm run db:reset:local` deletes the local database and migrates and seeds it again.
 
+Deploying, staging/production, backups and the launch checklist: **[DEPLOY.md](DEPLOY.md)**
+(for the owner; nothing here deploys).
+
 ## Checks
 
 | Command             | What it does                                                                                    |
@@ -29,12 +32,16 @@ npm run dev              # http://127.0.0.1:8787 (localhost only)
 | `npm run build`     | Bundles the Worker with esbuild into `dist/` (a local check; Wrangler bundles again at deploy)  |
 | `npm run check`     | All of the above                                                                                |
 
+Also: `npm run db:restore-drill` (backup and restore test against local D1, run in CI),
+`npm run db:backup:local` (SQL dump to `backups/`, git-ignored), `npm run pdf:samples`.
+
 After changing `wrangler.jsonc`, run `npm run types` and commit `worker-configuration.d.ts`.
 
 ## Layout
 
 ```
-src/index.ts      router, error handling
+src/index.ts      router, rate limits, error handling, daily retention cron
+src/ratelimit.ts  best-effort per-visitor rate limiting
 src/http.ts       response helpers, security headers, cache rules
 src/domain/       pure logic (dates in Swedish time, registration window)
 src/db/           D1 queries
@@ -49,14 +56,20 @@ tests/            Vitest tests (workerd + local D1)
 
 ## Routes
 
-| Route                            | What it does                                                        |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `GET /`                          | Home page with the featured race                                    |
-| `GET /lopp/:slug`                | Event page (races only; drafts and historical entries give 404)     |
-| `GET /lopp/:slug/anmalan`        | Registration form (private: carries the future access token)        |
-| `POST /lopp/:slug/anmalan`       | Validates, allocates a bib atomically, then 303 to the private link |
-| `GET /anmalan/:publicId?token=…` | Private confirmation page (`no-store`, `noindex`)                   |
-| `GET /healthz`                   | Health check (queries D1)                                           |
+| Route                            | What it does                                                            |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `GET /`                          | Home page with the featured race                                        |
+| `GET /lopp/:slug`                | Event page (races only; drafts and historical entries give 404)         |
+| `GET /lopp/:slug/anmalan`        | Registration form (private: carries the future access token)            |
+| `POST /lopp/:slug/anmalan`       | Validates, allocates a bib atomically, then 303 to the private link     |
+| `GET /anmalan/:publicId?token=…` | Private confirmation page (`no-store`, `noindex`)                       |
+| `POST /anmalan/:publicId/radera` | Deletes the registration for good (token in the form body + ticked box) |
+| `GET /integritet`                | Privacy, retention and deletion policy                                  |
+| `GET /healthz`                   | Health check (queries D1)                                               |
+
+Registration posts (10/min) and everything under `/anmalan/` (60/min) are rate-limited per
+visitor with the Workers Rate Limiting binding (`src/ratelimit.ts`). A daily cron job deletes
+registrations `RETENTION_DAYS` (90) after their race ended.
 
 ## PDFs
 

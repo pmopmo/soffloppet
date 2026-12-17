@@ -1,6 +1,6 @@
 # Soffloppet app: progress
 
-Last updated: 2026-12-17. **Status: stage 3 done (2026-12-17). Waiting for the owner's review before stage 4 (hardening and launch prep).**
+Last updated: 2026-12-17. **Status: stage 4 done (2026-12-17). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
 
 ## Done
 - `git init` and an import commit of the docs and placeholder site (local only, no remote).
@@ -23,6 +23,37 @@ Last updated: 2026-12-17. **Status: stage 3 done (2026-12-17). Waiting for the o
 - **Stage 3 (2026-12-17):** PDF start certificate (A4), bib (A5) and gift certificate (A4)
   behind the private link, using approach C (owner's choice): a prebuilt template plus a
   per-request text layer. 75 tests now.
+
+- **Stage 4 (2026-12-17):** rate limiting, deletion via the private link, a privacy page,
+  automatic retention, staging/production environments, a tested backup/restore drill, an
+  accessibility pass and the owner's runbook `app/DEPLOY.md`. 88 tests now.
+
+## Stage 4: hardening and launch prep
+### What is built
+- **Rate limiting** (spec §5) with the Workers Rate Limiting binding: 10 registration posts and 60 private-page/PDF/delete requests per minute per visitor IP. Public pages and static files aren't limited (cheap, cached; asset requests are free). Swedish 429 page with `Retry-After: 60`. Counters are approximate and per Cloudflare location (documented by Cloudflare), so this is flood protection, not a quota. The IP is only the limiter key: never stored or logged. **A missing or failing binding never blocks visitors**, so the binding can be removed if it isn't free.
+- **Deletion via the private link** (spec §5): a "Radera anmälan" section at the bottom of the confirmation page. POST with the token in a hidden field plus a required tick box; cross-site posts are refused. **Hard delete** of registration and participant in one transaction. Bib numbers are not reused.
+- **Privacy page `/integritet`** (spec §5): what is stored and why, no cookies or tracking, the private link, retention, how to delete, Cloudflare as processor, rights and IMY. Linked from every footer and from the form. The contact address comes from `CONTACT_EMAIL` (empty locally, so the page says contact details come before launch).
+- **Retention:** a daily cron job (`17 3 * * *` UTC) deletes registrations of races that ended more than `RETENTION_DAYS` (90) days ago, plus orphaned participants. The historical archive (results without registrations) is never touched.
+- **Environments** in `wrangler.jsonc`: top level is local dev only; `env.staging` (Worker `soffloppet-app-staging` on workers.dev, its own D1) and `env.production` (Worker `soffloppet-app`, D1 `soffloppet-app-prod`, custom-domain route commented out until cut-over). Each environment repeats its bindings, vars and cron, because those aren't inherited.
+- **Backup/restore:** `npm run db:restore-drill` exports local D1, restores it into an empty database, compares every table row by row and checks that migrations report nothing to apply. It's also in CI. `DEPLOY.md` covers Time Travel (7 days) and SQL exports for production.
+- **Static-file headers:** `public/_headers` adds CSP, `X-Frame-Options`, `nosniff`, `CORP` to CSS/favicon/robots (Worker pages already had them). Checked on `wrangler dev`.
+- **Accessibility pass:** contrast computed for every colour pair. **Two fixes:** the yellow focus ring (1.85:1 on white, below WCAG's 3:1) is now dark blue on light backgrounds and stays yellow on the dark header, and form-field borders went from 1.38:1 to 4.3:1. Structural check of every page type (home, race, form, form with errors, confirmation, privacy, 404): `lang="sv"`, exactly one h1, no skipped heading levels, every field labelled, header/main/footer landmarks, errors linked with `aria-describedby`. Native controls only, no JS.
+- **`DEPLOY.md`** (owner runbook): pre-launch decisions, one-time setup, staging, production and domain cut-over with rollback, migration rules, backup/restore, the acceptance checklist (spec §12), the free-plan limits and monitoring.
+
+### What is verified
+- `npm run check` green: 88 tests (13 new: privacy page, deletion incl. wrong/other tokens and cross-site, bib not reused, retention boundaries, historical data untouched, cron handler, rate limits on both limiters, fail-open binding).
+- Miniflare simulates the rate limiter, so the limits are tested for real locally. Other tests now send a random documentation-range IP each, so they don't share one visitor's limit.
+- The restore drill passes (twice in a row, 137 rows, 8 tables).
+- On `wrangler dev`: register → delete (without tick 422, with tick 200) → link and PDF 404; the 11th post within a minute gets 429; the local cron trigger runs the purge; the dev log contains no tokens.
+- **Not verified (needs Cloudflare):** real rate-limit counters, cron timing, Time Travel, remote export, custom domain. Also no screen-reader or real-phone test; I could only check the HTML structure and contrast.
+
+### Decisions (defaults; the owner can change them)
+- **Retention: 90 days after the race ends** (`RETENTION_DAYS`). Long enough for printing after the holidays, short enough to be minimal.
+- **Hard delete, not `cancelled_at`:** deletion should really remove the name. The `cancelled_at` column stays for a possible future "withdraw but keep the bib" feature.
+- **A stale form re-posted after deletion creates a new registration** (new link, new bib). The deleted one stays deleted. Tested and accepted as harmless.
+- **IP as the rate-limit key,** despite Cloudflare's advice against it, because anonymous visitors have no other identifier. The limits are generous for shared connections (schools, offices).
+- **Exports are deleted within 7 days,** matching the privacy page's "gone within 7 days" promise.
+- The intermediate commit "Rate-limit registration posts…" references route files added in the next commit. That's harmless for a local history, but that commit alone doesn't build.
 
 ## Stage 3: PDFs
 ### How (decision #1 resolved: option C, chosen by the owner after a benchmark)
@@ -168,12 +199,14 @@ npm run db:migrate:local && npm run db:seed:local   # or: npm run db:reset:local
 npm run dev        # open http://127.0.0.1:8787
 npm run seed:generate   # after content/historiska-lopp/soffloppet.json changes
 npm run check      # lint, type check, tests, build
+npm run db:restore-drill   # backup + restore test (local D1)
+npm run pdf:samples        # sample PDFs + PNG previews in dist/pdf-samples/
 ```
 More details are in `app/README.md`.
 
 ## Risks and open points
 - **PDF CPU on the real platform:** measured locally (0.03 ms median). The first real measurement happens after the owner deploys. `wrangler dev` doesn't enforce the 10 ms limit.
-- **Price of the Rate Limiting binding:** the docs don't state it. The owner checks before launch.
+- **Price of the Rate Limiting binding:** neither the binding docs nor the Workers pricing page state it (checked 2026-12-17). The owner checks before launch. The app works without it.
 - **Upgrades:** pdf-lib is unmaintained, but it's now only used at build time and in tests. TypeScript 7 / typescript-eslint compatibility doesn't matter (we use Biome), but TS stays on 6.0 until Wrangler's types are confirmed on 7.
 - **`compatibility_date` is 2026-12-01.** Bump it on purpose, not automatically.
 - **Real people in the archive (for the owner to decide before the archive page is published):** some entries name real people in a joke result, e.g. Jane Morris, Fritz Lang and Thea von Harbou, Lauri Pihkala and Shirley Zwerus. Some may still be alive or have living close relatives. Spec FR-07 (no public names without consent) is written for registrations, not for editorial content, but it's worth a deliberate decision. Nothing is published in stage 1.
@@ -185,9 +218,12 @@ More details are in `app/README.md`.
 - **Name length:** max 60 characters (the default, since there was no answer). Long names get tested in the PDF in stage 3.
 - **Token in browser history:** the private link (with token) ends up in the visitor's browser history and in any bookmark. That's inherent to the approved design (decision #8). The warning on the confirmation page covers it.
 
-## Manual steps for the owner (later)
-- Create the D1 database: `cd app && npx wrangler d1 create soffloppet-app-dev` (and a prod one in stage 4). Paste the ID into `app/wrangler.jsonc`, replacing the all-zero placeholder.
-- Apply migrations and the seed remotely: `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler d1 execute DB --remote --file seed/mellandagsvilan-2026.sql` and `npx wrangler d1 execute DB --remote --file seed/historiska-lopp.sql`.
-- Check the terms for arkiv-027 (State Library of NSW, "No known restrictions") before the archive page goes public.
-- Apply migrations remotely, deploy, and attach the domain. I am not allowed to do these.
-- Add a git remote and push. Configure CI secrets only if CI should deploy (not planned).
+## Manual steps for the owner
+Everything that needs Cloudflare is in **`app/DEPLOY.md`**: decisions before launch, creating the staging and production databases, migrations, seeding, deploying, the domain cut-over, backups, and the acceptance checklist.
+
+Before launch, in short:
+- Check that the Rate Limiting binding is free on your plan, or remove it (see DEPLOY.md §0).
+- Set `CONTACT_EMAIL`, read the privacy text, and confirm the 90-day retention.
+- Open the PDFs in your viewers and do a test print.
+- Archive page (not built): decide on arkiv-027's licence and the real/private people and images listed under risks.
+- Add a git remote and push when you want CI to run. No CI secrets are needed (CI doesn't deploy).
