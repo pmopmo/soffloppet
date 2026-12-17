@@ -1,9 +1,14 @@
+import { purgeExpiredRegistrations } from "./db/registrations";
+import { swedishToday } from "./domain/dates";
 import { textResponse } from "./http";
+import { allowRequest, type LimiterName, tooManyRequests } from "./ratelimit";
 import { confirmationPage } from "./routes/confirmation";
+import { deleteRegistrationRoute } from "./routes/delete";
 import { errorPage, notFoundPage } from "./routes/errors";
 import { eventPage } from "./routes/event";
 import { homePage } from "./routes/home";
 import { pdfDownload } from "./routes/pdf";
+import { privacyPage } from "./routes/privacy";
 import { registrationFormPage, submitRegistration } from "./routes/registration";
 
 // Static files in ./public are served by the platform before this handler runs;
@@ -15,6 +20,8 @@ interface Route {
   method: "GET" | "POST";
   pattern: URLPattern;
   handler: Handler;
+  /** Best-effort per-visitor rate limit (src/ratelimit.ts). */
+  limiter?: LimiterName;
 }
 
 const routes: Route[] = [
@@ -37,16 +44,30 @@ const routes: Route[] = [
     method: "POST",
     pattern: new URLPattern({ pathname: "/lopp/:slug/anmalan" }),
     handler: (r, env, p) => submitRegistration(r, env, p.slug ?? ""),
+    limiter: "REGISTER_LIMITER",
   },
   {
     method: "GET",
     pattern: new URLPattern({ pathname: "/anmalan/:publicId" }),
     handler: (r, env, p) => confirmationPage(r, env, p.publicId ?? ""),
+    limiter: "PRIVATE_LIMITER",
   },
   {
     method: "GET",
     pattern: new URLPattern({ pathname: "/anmalan/:publicId/:file.pdf" }),
     handler: (r, env, p) => pdfDownload(r, env, p.publicId ?? "", p.file ?? ""),
+    limiter: "PRIVATE_LIMITER",
+  },
+  {
+    method: "POST",
+    pattern: new URLPattern({ pathname: "/anmalan/:publicId/radera" }),
+    handler: (r, env, p) => deleteRegistrationRoute(r, env, p.publicId ?? ""),
+    limiter: "PRIVATE_LIMITER",
+  },
+  {
+    method: "GET",
+    pattern: new URLPattern({ pathname: "/integritet" }),
+    handler: async (_r, env) => privacyPage(env),
   },
   {
     method: "GET",
@@ -75,6 +96,9 @@ export default {
             (e): e is [string, string] => typeof e[1] === "string",
           ),
         );
+        if (route.limiter && !(await allowRequest(request, env, route.limiter))) {
+          return tooManyRequests();
+        }
         return await route.handler(request, env, params);
       }
       if (allowed.size > 0) {
@@ -92,5 +116,17 @@ export default {
       );
       return errorPage();
     }
+  },
+
+  /** Daily cron (wrangler.jsonc): deletes registrations past the retention period. */
+  async scheduled(_controller, env): Promise<void> {
+    const days = Number.parseInt(env.RETENTION_DAYS, 10);
+    if (!Number.isInteger(days) || days < 1) {
+      console.error("retention_skipped", "invalid RETENTION_DAYS");
+      return;
+    }
+    const deleted = await purgeExpiredRegistrations(env.DB, swedishToday(), days);
+    // Counts only, no personal data.
+    console.log("retention_purge", deleted);
   },
 } satisfies ExportedHandler<Env>;

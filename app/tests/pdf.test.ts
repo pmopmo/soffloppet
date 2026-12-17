@@ -11,6 +11,7 @@ import {
 } from "../src/pdf/render";
 import { FONTS, TEMPLATES } from "../src/pdf/templates.generated";
 import type { FontKey, Slot } from "../src/pdf/types";
+import { visitorRequest } from "./helpers";
 
 const A4 = { width: 595.28, height: 841.89 };
 const A5_LANDSCAPE = { width: 595.28, height: 419.53 };
@@ -151,7 +152,7 @@ describe("text layout in slots", () => {
 const ORIGIN = "http://127.0.0.1:8787";
 const SLUG = "mellandagsvilan-2026";
 const fetchApp = (path: string, init?: RequestInit) =>
-  exports.default.fetch(new Request(`${ORIGIN}${path}`, { redirect: "manual", ...init }));
+  exports.default.fetch(visitorRequest(`${ORIGIN}${path}`, init));
 
 async function register(fields: Record<string, string>) {
   const html = await (await fetchApp(`/lopp/${SLUG}/anmalan`)).text();

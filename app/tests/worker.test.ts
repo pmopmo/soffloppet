@@ -1,8 +1,11 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { visitorRequest } from "./helpers";
 
 const fetchApp = (path: string, init?: RequestInit) =>
-  exports.default.fetch(new Request(`http://127.0.0.1:8787${path}`, init));
+  exports.default.fetch(
+    visitorRequest(`http://127.0.0.1:8787${path}`, { redirect: "follow", ...init }),
+  );
 
 describe("home page (smoke test through the Worker)", () => {
   it("renders the featured event in Swedish with the fictional notice", async () => {

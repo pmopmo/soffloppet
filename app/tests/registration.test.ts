@@ -1,12 +1,13 @@
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
+import { visitorRequest } from "./helpers";
 
 const ORIGIN = "http://127.0.0.1:8787";
 const SLUG = "mellandagsvilan-2026";
 const EVENT_ID = "evt_mellandagsvilan_2026";
 
 const fetchApp = (path: string, init?: RequestInit) =>
-  exports.default.fetch(new Request(`${ORIGIN}${path}`, { redirect: "manual", ...init }));
+  exports.default.fetch(visitorRequest(`${ORIGIN}${path}`, init));
 
 async function getFormToken(): Promise<string> {
   const html = await (await fetchApp(`/lopp/${SLUG}/anmalan`)).text();
