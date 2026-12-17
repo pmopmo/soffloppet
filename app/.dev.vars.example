@@ -1,0 +1,2 @@
+# Local-only variables for `wrangler dev`. Copy to .dev.vars (git-ignored).
+# Stage 1 needs none. Never put real secrets in this example file.
