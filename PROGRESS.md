@@ -1,6 +1,6 @@
 # Soffloppet app: progress
 
-Last updated: 2026-12-17. **Status: stage 1 done (2026-12-17). Waiting for the owner's review before stage 2.**
+Last updated: 2026-12-17. **Status: stage 2 done (2026-12-17). Waiting for the owner's review before stage 3 (PDF).**
 
 ## Done
 - `git init` and an import commit of the docs and placeholder site (local only, no remote).
@@ -15,6 +15,30 @@ Last updated: 2026-12-17. **Status: stage 1 done (2026-12-17). Waiting for the o
   seed and test data: `seed/historiska-lopp.sql` is generated from `soffloppet.json` by
   `npm run seed:generate`. The schema now holds historical events, results without a finishing
   time, fuzzy dates, and image credit and licence. 31 tests now (12 new).
+
+- **Stage 2 (2026-12-17):** the event page `/lopp/:slug`, the registration form (GET/POST
+  `/lopp/:slug/anmalan`), atomic start-number allocation, the private link and the confirmation
+  page `/anmalan/:publicId?token=…`. 56 tests now (25 new).
+
+## Stage 2: what is verified
+- `npm run check` is green: lint, type check, 56 tests, build.
+- **Concurrency (spec §12):** 50 simultaneous registrations get bib numbers 1–50 with no duplicates or gaps, and the counter ends at 51. Ten simultaneous submissions of the *same* form create exactly one registration and use one number.
+- **Private link:** the confirmation page needs the right token for that exact registration. A wrong token, another registration's token, a truncated token, no token and an unknown ID all get the *same* 404 page, with no names in it. Cancelled registrations are hidden. The token is never stored: a test scans every table for it. Only the SHA-256 is stored, compared in constant time.
+- **Headers:** the form, error and confirmation pages send `no-store, private` + `X-Robots-Tag: noindex` + `Referrer-Policy: no-referrer`. The CSP allows no scripts at all.
+- **Validation (FR-03):** a required name (NFC-normalised, whitespace collapsed, max 60 code points, the same unit SQLite counts; control, zero-width and bidi characters rejected); a required class from the event's list; optional style; an optional greeting (max 60); and a required "Jag har rätt att anmäla deltagaren med det här namnet". Errors are re-rendered in Swedish with an error summary linking to each field, `aria-invalid`, kept values (escaped) and status 422. The browser checks the same rules through `required`/`maxlength`, with no JavaScript.
+- **Closed / draft / historical:** the form shows a "closed" page; a POST to a closed race gets 409 and stores nothing; drafts and historical slugs give 404. Registration closes automatically after the last race day.
+- **Abuse basics:** cross-site POSTs (`Origin` or `Sec-Fetch-Site`) get 403; non-form bodies and bodies over 8 KiB get 413.
+- **End-to-end smoke test** through `wrangler dev`: form → 303 → confirmation with bib 1; a wrong token gives 404. The `wrangler dev` log shows paths only, not the token in the query string.
+
+## Stage 2: decisions (with reasons)
+- **The form's token is the access token, and its hash is also the idempotency key.** The server stores only the token's hash, so a resubmitted form could otherwise not send the visitor back to their own link (the browser shows the *last* response). Each form page gets a fresh 256-bit token, which is why the form page itself is `no-store`. After a validation error the same token is kept, so a corrected resubmit is still one registration. If someone resubmits the same form with a changed name, they get the original registration; the confirmation page shows what's actually stored.
+- **Start-number allocation:** one D1 batch with 4 statements: ensure the counter exists, insert the participant, increment the counter, then insert the registration with `bib_number = next_bib - 1` read from the counter in the same transaction. If two identical submissions race, the loser hits the UNIQUE key, the whole batch rolls back (no wasted number, no orphan participant), and it returns the winner's link. The 50-way test runs in one isolate against local D1. In production, safety rests on D1's documented behaviour (a batch is one SQLite transaction; one writer per database) plus the UNIQUE backstop.
+- **The open/closed check runs just before the batch, not inside it.** A registration that starts in the last second before midnight on the closing day can still go through. That's an accepted, harmless edge case.
+- **Gift field (FR-03 "hälsnings-/mottagarnamn"), my interpretation:** the participant name is the person resting (also when it's a gift). The optional field is a *greeting* for the gift print, e.g. "God jul, Anna! Från Erik". It's stored in `gift_recipient_name` (the spec's column name). Stage 3 uses it on the gift variant. **Tell me if you meant a recipient name instead.**
+- **No JavaScript:** the private link is shown in a read-only text field to select and copy. A "Kopiera" button would need a script and a CSP change; that can come in stage 4 if wanted.
+- **PDF links:** the confirmation page currently says the prints are being prepared. Stage 3 replaces that with the links.
+- **Not done yet (stage 4, as planned):** rate limiting, cancelling a registration through the private link, the privacy page.
+- **Smoke test data:** the local dev database now holds one registration ("Smoke Testsson", bib 1). `npm run db:reset:local` clears it.
 
 ## Stage 1: what is verified
 - `npm run check` is green locally: Biome lint, `wrangler types --check` + `tsc`, 19 Vitest tests, and the esbuild bundle.
@@ -122,7 +146,8 @@ More details are in `app/README.md`.
 - **`compatibility_date` is 2026-12-01.** Bump it on purpose, not automatically.
 - **Real people in the archive (for the owner to decide before the archive page is published):** some entries name real people in a joke result, e.g. Jane Morris, Fritz Lang and Thea von Harbou, Lauri Pihkala and Shirley Zwerus. Some may still be alive or have living close relatives. Spec FR-07 (no public names without consent) is written for registrations, not for editorial content, but it's worth a deliberate decision. Nothing is published in stage 1.
 - **Share-alike images** (arkiv-029–032): the copies are already downsized, which counts as an adaptation, so they stay under the same CC BY-SA licence. That's recorded per image.
-- **Open question for stage 2 (default if no answer):** maximum name length is 60 characters in the schema. Docs 03/04 suggested 30–50. *Default: keep 60 for the start certificate name; long names get tested in the PDF in stage 3.*
+- **Name length:** max 60 characters (the default, since there was no answer). Long names get tested in the PDF in stage 3.
+- **Token in browser history:** the private link (with token) ends up in the visitor's browser history and in any bookmark. That's inherent to the approved design (decision #8). The warning on the confirmation page covers it.
 
 ## Manual steps for the owner (later)
 - Create the D1 database: `cd app && npx wrangler d1 create soffloppet-app-dev` (and a prod one in stage 4). Paste the ID into `app/wrangler.jsonc`, replacing the all-zero placeholder.

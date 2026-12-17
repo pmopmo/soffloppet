@@ -47,6 +47,17 @@ scripts/          seed generator for the historical archive
 tests/            Vitest tests (workerd + local D1)
 ```
 
+## Routes
+
+| Route                            | What it does                                                        |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `GET /`                          | Home page with the featured race                                    |
+| `GET /lopp/:slug`                | Event page (races only; drafts and historical entries give 404)     |
+| `GET /lopp/:slug/anmalan`        | Registration form (private: carries the future access token)        |
+| `POST /lopp/:slug/anmalan`       | Validates, allocates a bib atomically, then 303 to the private link |
+| `GET /anmalan/:publicId?token=…` | Private confirmation page (`no-store`, `noindex`)                   |
+| `GET /healthz`                   | Health check (queries D1)                                           |
+
 ## Adding an event
 
 Copy `seed/mellandagsvilan-2026.sql`, change the IDs, slug, dates and classes, and run it with
