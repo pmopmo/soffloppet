@@ -182,17 +182,36 @@ describe("image alt texts", () => {
     for (const r of rows) {
       expect(r.medium, r.source_ref).toBeTruthy();
       expect(r.description, r.source_ref).toBeTruthy();
+      const number = Number(r.source_ref.slice("arkiv-".length));
       const alt = imageAltText(
         { medium: r.medium ?? "", description: r.description ?? "", credit: r.credit },
         r.date_label,
+        { number, title: r.title, participant: r.participant },
       );
-      expect(alt.length, `${r.source_ref}: ${alt}`).toBeLessThanOrEqual(300);
+      expect(alt.length, `${r.source_ref}: ${alt}`).toBeLessThanOrEqual(350);
+      // The pretend race comes first and is explicitly marked as made up.
+      expect(
+        alt.startsWith(
+          `Påhittat lopp ${String(number).padStart(2, "0")}, ”${r.title}”, med ${r.participant}. `,
+        ),
+      ).toBe(true);
+      // The report is in the visible caption; it must not be read twice.
+      expect(alt).not.toContain(r.report);
       expect(alt).not.toContain("http");
       expect(alt).not.toContain(r.license === "Public domain" ? "Public domain" : r.license);
     }
   });
 
-  it("composes type, date and credit before the description", () => {
+  it("composes the pretend race, then type, date and credit, then the description", () => {
+    expect(
+      imageAltText(
+        { medium: "Målning", credit: "Jacques-Louis David", description: "Madame Récamier vilar" },
+        "1800",
+        { number: 1, title: "Paris Open", participant: "Madame Récamier" },
+      ),
+    ).toBe(
+      "Påhittat lopp 01, ”Paris Open”, med Madame Récamier. Målning, 1800, Jacques-Louis David. Madame Récamier vilar.",
+    );
     expect(
       imageAltText(
         { medium: "Målning", credit: "Jacques-Louis David", description: "Madame Récamier vilar" },
