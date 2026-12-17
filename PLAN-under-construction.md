@@ -77,7 +77,7 @@ paid feature, and an apex can't be a CNAME.
    - **To confirm in STRATO's UI/mail:** that .se domains in this package allow external
      name servers (normally yes).
 5. **Build the page** in `~/work/soffloppet/site/`. *Who: Claude.*
-   - **Content:** one static `index.html` in Swedish: "Soffloppet – Svenska Soffsportförbundet",
+   - **Content:** one static `index.html` in Swedish: "Soffloppet – Svenska Soffloppsförbundet",
      "0 meter", "Anmälan öppnar snart", a slogan, and a short note that the event is
      fictional/humour (the spec requires this to avoid misleading anyone).
    - **Look:** dark blue / white / light blue with a modern sans-serif (system fonts),

@@ -10,7 +10,7 @@ Soffloppet ska se ut som ett riktigt, professionellt motionslopp. Humorn ligger 
 Arbetsnamn och avsändare  
 Soffloppet – det årliga huvudloppet.  
 Soffmästerskapen – specialevenemang under året.  
-Svenska Soffsportförbundet – fiktiv arrangör, regelverk och officiella meddelanden.
+Svenska Soffloppsförbundet – fiktiv arrangör, regelverk och officiella meddelanden.
 
 Förslag på slogans  
 ”Det enda loppet där du kommer längst genom att stanna kvar.”  
