@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --ip 127.0.0.1 --port 8787",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:seed:local": "wrangler d1 execute DB --local --file seed/mellandagsvilan-2026.sql",
+    "db:seed:local": "wrangler d1 execute DB --local --file seed/mellandagsvilan-2026.sql && wrangler d1 execute DB --local --file seed/historiska-lopp.sql",
     "db:reset:local": "rm -rf .wrangler/state/v3/d1 && npm run db:migrate:local && npm run db:seed:local",
     "types": "wrangler types",
     "typecheck": "wrangler types --check && tsc --noEmit",
@@ -14,7 +14,8 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "build": "esbuild src/index.ts --bundle --format=esm --platform=neutral --target=es2024 --main-fields=module,main --external:cloudflare:* --external:node:* --outfile=dist/index.js --metafile=dist/meta.json --log-level=warning && echo 'build ok: dist/index.js'",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "seed:generate": "node scripts/generate-historical-seed.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
