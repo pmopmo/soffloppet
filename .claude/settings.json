@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(*wrangler login*)",
+      "Bash(*wrangler logout*)",
+      "Bash(*wrangler deploy*)",
+      "Bash(*wrangler publish*)",
+      "Bash(*wrangler versions deploy*)",
+      "Bash(*wrangler secret*)",
+      "Bash(*--remote*)",
+      "Bash(git push*)",
+      "Bash(git remote add*)",
+      "Bash(sudo *)",
+      "Bash(pkexec *)"
+    ]
+  }
+}

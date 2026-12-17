@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 28" width="64" height="28">
+  <style>
+    @keyframes flash { 50% { fill: #ffd400; } }
+    .bg { fill: #ff0000; animation: flash 0.8s steps(1, end) infinite; }
+    @media (prefers-reduced-motion: reduce) { .bg { animation: none; } }
+  </style>
+  <path class="bg" d="M4 14 L10 2 L54 2 L60 14 L54 26 L10 26 Z" stroke="#111" stroke-width="2"/>
+  <text x="32" y="19" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="14" fill="#fff" stroke="#111" stroke-width="0.6">NYTT!</text>
+</svg>

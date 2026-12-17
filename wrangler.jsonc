@@ -1,0 +1,19 @@
+// Soffloppet: static "under construction" site on Cloudflare Workers (static assets only, no Worker code yet).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "soffloppet",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // Custom domains are attached after the zone is active on Cloudflare:
+  // "routes": [
+  //   { "pattern": "soffloppet.se", "custom_domain": true },
+  //   { "pattern": "www.soffloppet.se", "custom_domain": true }
+  // ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false
+}
