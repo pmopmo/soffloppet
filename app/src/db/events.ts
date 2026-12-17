@@ -1,13 +1,16 @@
-import type { EventStatus, RaceClass, RaceEvent } from "../domain/events";
+import type { DatePrecision, EventKind, EventStatus, RaceClass, RaceEvent } from "../domain/events";
 
 interface EventRow {
   id: string;
   slug: string;
   title: string;
+  kind: EventKind;
   year: number;
   description: string;
   starts_on: string;
   ends_on: string;
+  date_precision: DatePrecision;
+  date_label: string | null;
   status: EventStatus;
 }
 
@@ -18,30 +21,34 @@ interface RaceClassRow {
   description: string;
 }
 
-const EVENT_COLUMNS = "id, slug, title, year, description, starts_on, ends_on, status";
+const EVENT_COLUMNS =
+  "id, slug, title, kind, year, description, starts_on, ends_on, date_precision, date_label, status";
 
 function toEvent(row: EventRow): RaceEvent {
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
+    kind: row.kind,
     year: row.year,
     description: row.description,
     startsOn: row.starts_on,
     endsOn: row.ends_on,
+    datePrecision: row.date_precision,
+    dateLabel: row.date_label,
     status: row.status,
   };
 }
 
 /**
  * The event to feature on the home page: the next one that hasn't ended yet,
- * otherwise the most recently ended one. Drafts are never returned.
+ * otherwise the most recently ended one. Drafts and historical archive entries are never returned.
  */
 export async function getFeaturedEvent(db: D1Database, today: string): Promise<RaceEvent | null> {
   const upcoming = await db
     .prepare(
       `SELECT ${EVENT_COLUMNS} FROM events
-       WHERE status != 'draft' AND ends_on >= ?1
+       WHERE kind = 'race' AND status != 'draft' AND ends_on >= ?1
        ORDER BY starts_on ASC LIMIT 1`,
     )
     .bind(today)
@@ -50,7 +57,7 @@ export async function getFeaturedEvent(db: D1Database, today: string): Promise<R
   const latest = await db
     .prepare(
       `SELECT ${EVENT_COLUMNS} FROM events
-       WHERE status != 'draft'
+       WHERE kind = 'race' AND status != 'draft'
        ORDER BY ends_on DESC LIMIT 1`,
     )
     .first<EventRow>();

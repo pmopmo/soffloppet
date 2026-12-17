@@ -1,6 +1,6 @@
 import { getFeaturedEvent, listRaceClasses } from "../db/events";
-import { formatSwedishDateRange, swedishToday } from "../domain/dates";
-import { isRegistrationOpen } from "../domain/events";
+import { swedishToday } from "../domain/dates";
+import { formatEventDate, isRegistrationOpen } from "../domain/events";
 import { htmlResponse } from "../http";
 import { html } from "../views/html";
 import { page } from "../views/layout";
@@ -15,7 +15,7 @@ export async function homePage(env: Env, now: Date = new Date()): Promise<Respon
   <p class="eyebrow">${open ? "Anmälan öppen" : "Anmälan stängd"}</p>
   <h2 id="event-title">${event.title}</h2>
   <dl class="facts">
-    <div><dt>Datum</dt><dd>${formatSwedishDateRange(event.startsOn, event.endsOn)}</dd></div>
+    <div><dt>Datum</dt><dd>${formatEventDate(event)}</dd></div>
     <div><dt>Distans</dt><dd>0 meter</dd></div>
     <div><dt>Underlag</dt><dd>Valfri soffa</dd></div>
     <div><dt>Avgift</dt><dd>Gratis</dd></div>
