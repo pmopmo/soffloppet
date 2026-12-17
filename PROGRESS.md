@@ -18,7 +18,7 @@ Last updated: 2026-12-17. **Status: stage 2 done (2026-12-17). Waiting for the o
 
 - **Stage 2 (2026-12-17):** the event page `/lopp/:slug`, the registration form (GET/POST
   `/lopp/:slug/anmalan`), atomic start-number allocation, the private link and the confirmation
-  page `/anmalan/:publicId?token=…`. 56 tests now (25 new).
+  page `/anmalan/:publicId?token=…`. 56 tests at the end of stage 2 (59 after the alt-text work).
 
 ## Stage 2: what is verified
 - `npm run check` is green: lint, type check, 56 tests, build.
@@ -38,7 +38,7 @@ Last updated: 2026-12-17. **Status: stage 2 done (2026-12-17). Waiting for the o
 - **No JavaScript:** the private link is shown in a read-only text field to select and copy. A "Kopiera" button would need a script and a CSP change; that can come in stage 4 if wanted.
 - **PDF links:** the confirmation page currently says the prints are being prepared. Stage 3 replaces that with the links.
 - **Not done yet (stage 4, as planned):** rate limiting, cancelling a registration through the private link, the privacy page.
-- **Smoke test data:** the local dev database now holds one registration ("Smoke Testsson", bib 1). `npm run db:reset:local` clears it.
+- **Smoke test data:** the local dev database was reset after the alt-text schema change, so it holds no registrations.
 
 ## Stage 1: what is verified
 - `npm run check` is green locally: Biome lint, `wrangler types --check` + `tsc`, 19 Vitest tests, and the esbuild bundle.
@@ -66,6 +66,7 @@ Last updated: 2026-12-17. **Status: stage 2 done (2026-12-17). Waiting for the o
 - **A new `results` table** (spec stage 5, prepared now because the archive needs it): one row per participant and event. `duration_seconds` is nullable ("Samtliga sluttider saknas"), `status` is ongoing/finished, there's a short report, and `registration_id` is NULL for historical entries.
 - **A new `images` table:** local path (relative to `content/`), credit, licence, `license_url`, `source_url`, the original URL (provenance only, never hotlinked) and `review_status`. Any licence outside Public domain / CC0 / CC BY / CC BY-SA is set to `needs_owner_check`; that's only arkiv-027 ("No known restrictions"). In the JSON, `license_url` for public-domain images points to the Wikimedia source page, not a licence deed. It's stored as given.
 - **One participant per entry,** even when names repeat (spec §4: never merge by name).
+- **Image descriptions for alt text:** `content/historiska-lopp/bildbeskrivningar.json` holds one `medium` + `description` per image. **I wrote it after looking at each picture. It's a draft for the owner to review**; `medium` (e.g. "Färgträsnitt", "Tuschteckning") is my judgement. The seed generator merges it into `images.medium` and `images.description`, and refuses to run if an image lacks a description or the file names an unknown ID. Migration 0001 was amended once more (still local-only); run `npm run db:reset:local`.
 - **Nothing is shown publicly yet.** Images stay in `content/` and aren't served. The "Historiska resultat" page waits for the owner's approval (README in the archive).
 
 ## Spec review against the platform today
@@ -126,7 +127,10 @@ Start certificate (A4), bib (A5/A4) and the gift variant, using an embedded open
 Rate limiting, an accessibility pass, a privacy/retention page, deletion of a registration via the private link, a backup/restore runbook (Time Travel + `d1 export`), staging/prod environments in wrangler.jsonc, and a deploy runbook for the owner. The remote seed now has two files (the race and the historical archive).
 
 ### Later, only after the owner approves it: "Historiska resultat" archive page
-Serve the downsized images as static assets (copied from `content/` at build time, never hotlinked). Show credit, licence and a source link next to every image, plus the "påhittat" notice. Hold back any image with `review_status = 'needs_owner_check'` until the owner has checked it. Results without a time are shown as "Godkänd i efterhand" or similar (copy to be decided).
+Serve the downsized images as static assets (copied from `content/` at build time, never hotlinked). Show the "påhittat" notice. Hold back any image with `review_status = 'needs_owner_check'` until the owner has checked it. Results without a time are shown as "Godkänd i efterhand" or similar (copy to be decided).
+- **Captions: race content only (owner's decision, 2026-12-17).** The text under an image is the race: date, title, participant, number, report. No credit or licence there.
+- **Attribution in a "Bildkällor" list** at the bottom of the page, one entry per race number (01–32): medium, credit, licence (linked to `license_url` where it's a licence deed) and a "Bildkälla" link to `source_url`. CC BY/BY-SA allow attribution "in any reasonable manner based on the medium", and a same-page credits list meets that. Public-domain images need no attribution but are listed for consistency. *This replaces the archive README's "next to every image" rule; the README itself is left unchanged.*
+- **Alt text (owner's request):** `imageAltText()` in `src/domain/images.ts` composes the image type, date, credit and a short description of what the picture shows, e.g. "Målning, 1800, Jacques-Louis David. Madame Récamier i vit empireklänning …" (131–242 characters). Licence names and URLs are left out of the alt text because a URL read aloud is noise; screen readers reach the Bildkällor list.
 
 ## How to run (local)
 ```sh
@@ -145,6 +149,10 @@ More details are in `app/README.md`.
 - **Upgrades:** pdf-lib is unmaintained (stage 3). TypeScript 7 / typescript-eslint compatibility doesn't matter (we use Biome), but TS stays on 6.0 until Wrangler's types are confirmed on 7.
 - **`compatibility_date` is 2026-12-01.** Bump it on purpose, not automatically.
 - **Real people in the archive (for the owner to decide before the archive page is published):** some entries name real people in a joke result, e.g. Jane Morris, Fritz Lang and Thea von Harbou, Lauri Pihkala and Shirley Zwerus. Some may still be alive or have living close relatives. Spec FR-07 (no public names without consent) is written for registrations, not for editorial content, but it's worth a deliberate decision. Nothing is published in stage 1.
+- **Noticed while describing the images (for the owner, before the archive page is published):**
+  - **arkiv-029–031** (Gullers, 1953–55) and **arkiv-028** (1946) are photos of identifiable private people, mostly children, who may well be alive today. They're shown with joke reports. That's legal under the licences, but it's worth a conscious yes, like the real-people note above.
+  - **arkiv-020** (Maud d'Orby, c. 1910–17) is a risqué cabaret-style postcard: a plumed headdress, bare shoulders and stockings. Check that it fits the "serious organiser, humour only in the text" tone.
+  - **arkiv-006** is a Lewis Carroll photograph of a young girl sleeping, wrapped in cloth, with bare shoulders. Carroll's photographs of children are a sensitive subject for some audiences. Worth a deliberate decision.
 - **Share-alike images** (arkiv-029–032): the copies are already downsized, which counts as an adaptation, so they stay under the same CC BY-SA licence. That's recorded per image.
 - **Name length:** max 60 characters (the default, since there was no answer). Long names get tested in the PDF in stage 3.
 - **Token in browser history:** the private link (with token) ends up in the visitor's browser history and in any bookmark. That's inherent to the approved design (decision #8). The warning on the confirmation page covers it.
