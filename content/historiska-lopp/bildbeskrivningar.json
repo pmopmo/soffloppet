@@ -1,131 +1,131 @@
 {
-  "_om": "Bildbeskrivningar för alt-text, skrivna av Claude Code 2026-12-17 efter att ha tittat på bilderna i bilder/. UTKAST: granskas av ägaren före publicering. medium är en bedömning utifrån bilden och källan. Alt-texten byggs som: medium, datum, upphov. beskrivning. Licens och källänk visas i bildtexten bredvid bilden, inte i alt-texten.",
+  "_om": "Bildbeskrivningar för alt-text, skrivna av Claude Code 2026-12-17 efter att ha tittat på bilderna i bilder/. UTKAST: granskas av ägaren före publicering. Beskrivningarna är skrivna som torr tävlingsreferent-ton (ägarens önskemål), men varje tävlingsord pekar på något som faktiskt finns i bilden, så att en blind besökare får en korrekt bild. medium är en bedömning utifrån bilden och källan. Alt-texten byggs som: Påhittat lopp NN, ”titel”, med deltagare. medium, datum, upphov. beskrivning. Lopprapporten, licensen och källänken ingår inte (rapporten står i bildtexten, licens och källa i listan Bildkällor).",
   "arkiv-001": {
     "medium": "Målning",
-    "description": "Madame Récamier i vit empireklänning halvligger barfota på en schäslong med gyllene träram och två runda kuddar. Bredvid står en hög ljusstake och en låg pall."
+    "description": "Madame Récamier i vit tävlingsdräkt håller ledningen barfota på en schäslong med gyllene träram och två runda kuddar. Fotpallen står redo som prispall och ljusstaken som målstolpe."
   },
   "arkiv-002": {
     "medium": "Målning",
-    "description": "En ung kvinna med långt brunt hår vilar mot stora röda kuddar med grekiskt mönster, insvept i en blå sjal med guldkant. Hon tittar snett mot betraktaren."
+    "description": "En ung kvinna med långt brunt hår har tagit position mot stora röda kuddar med grekiskt mönster, insvept i en blå sjal med guldkant. Hon kastar en blick snett bakåt mot förföljarna."
   },
   "arkiv-003": {
     "medium": "Akvarell",
-    "description": "Ett barn med huvudduk sitter på en brun soffa och läser ett papper vid ett bord. Bredvid barnet sover en randig katt."
+    "description": "Ett barn med huvudduk sitter på en brun soffa och studerar ett papper vid bordet, som en banprofil. Bredvid sover en randig katt och spärrar effektivt vägen ut."
   },
   "arkiv-004": {
     "medium": "Fotografi",
-    "description": "Tre unga systrar i ljusa klänningar sitter och ligger tätt ihop på en mönstrad soffa. Sepiafärgad bild med handskrivna namn i kanten."
+    "description": "Tre unga systrar i ljusa klänningar ligger tätt ihop på en mönstrad soffa, i perfekt växlingsformation. Sepiafärgad bild med deltagarnas namn handskrivna i kanten."
   },
   "arkiv-005": {
     "medium": "Tuschteckning",
-    "description": "Jane Morris med yvigt mörkt hår halvligger i lång klänning i en soffa med hög karm och vilar huvudet mot handen."
+    "description": "Jane Morris med yvigt mörkt hår halvligger i lång klänning i en soffa med hög karm. Hela loppets tyngd vilar på en armbåge, med huvudet stött mot handen."
   },
   "arkiv-006": {
     "medium": "Fotografi",
-    "description": "En liten flicka med långt hår sover på en knappad schäslong, insvept i ett vitt tyg. Svartvit bild."
+    "description": "En liten flicka med långt hår sover på en knappad schäslong, insvept i ett vitt tyg, med huvudet mot det höga armstödet sedan starten. Svartvit bild."
   },
   "arkiv-007": {
     "medium": "Målning",
-    "description": "En kvinna i röd och vit dräkt sover på en orange divan med mönstrade kuddar, på en terrass med trädgård bakom. En apa sitter på räcket och på ett lågt bord står en tekanna."
+    "description": "En kvinna i röd och vit dräkt sover på en orange divan med mönstrade kuddar, på en terrass med trädgård bakom. En apa bevakar loppet från räcket, och vätskekontrollen, en tekanna, står på ett lågt bord."
   },
   "arkiv-008": {
     "medium": "Målning",
-    "description": "En kvinna i ljusrosa balklänning med blommor vilar med slutna ögon i en förgylld soffa. På golvet ligger en björnfäll och en pall, och en lampa lyser på bordet intill."
+    "description": "En kvinna i ljusrosa balklänning med blommor har lämnat dansgolvet och vilar med slutna ögon i en förgylld soffa. På golvet ligger en björnfäll och en pall, och en lampa lyser upp målområdet."
   },
   "arkiv-009": {
     "medium": "Målning",
-    "description": "En kvinna i gul klänning läser högt ur en bok för en liten flicka som lutar sig mot henne i en randig soffa. En docka ligger på soffans ryggstöd."
+    "description": "En kvinna i gul klänning läser högt ur en bok för en liten flicka som lutar sig mot henne i en randig soffa. En docka har redan gått i mål på soffans ryggstöd."
   },
   "arkiv-010": {
     "medium": "Målning",
-    "description": "Mrs Millet i guldglänsande klänning och turban sitter i en mönstrad soffa med en luta i famnen. Bredvid står ett bord med tekanna och koppar."
+    "description": "Mrs Millet i guldglänsande klänning och turban sitter i en mönstrad soffa med en luta i famnen. Vid sidan av banan står vätskekontrollen: ett bord med tekanna och koppar."
   },
   "arkiv-011": {
     "medium": "Blyertsskiss",
-    "description": "En snabb skiss av en kvinna i axelbandslös mörk klänning som lutar sig tillbaka i en soffa."
+    "description": "En snabb skiss av en kvinna i axelbandslös mörk klänning som lutar sig tillbaka i en soffa. Mer än konturerna behövs inte för att fastställa viloläget."
   },
   "arkiv-012": {
     "medium": "Blyertsteckning",
-    "description": "Luise Scholderer ligger på en soffa med kuddar bakom ryggen och läser en bok, med ett täcke över benen."
+    "description": "Luise Scholderer ligger på en soffa med kuddar bakom ryggen och ett täcke över benen. Hon håller boken i läshöjd, och det går inte att avgöra om hon fortfarande är vaken."
   },
   "arkiv-013": {
     "medium": "Målning",
-    "description": "En kvinna i vit klänning läser halvliggande i en guldfärgad soffa. Bakom henne står bokhyllor, böcker ligger på den röda mattan och en kruka med röda rosor står på golvet."
+    "description": "En kvinna i vit klänning läser halvliggande i en guldfärgad soffa med bokhyllor bakom sig. Avverkade böcker ligger utspridda på den röda mattan, och en kruka med röda rosor står redo vid målet."
   },
   "arkiv-014": {
     "medium": "Tidningsillustration",
-    "description": "Sherlock Holmes i morgonrock halvligger på en schäslong och gestikulerar, medan doktor Watson står bredvid. En hatt hänger på en stolsrygg."
+    "description": "Sherlock Holmes i morgonrock halvligger på en schäslong och gestikulerar mot doktor Watson, som står bredvid som funktionär. En hatt hänger på en stolsrygg i väntan på bevisföring."
   },
   "arkiv-015": {
     "medium": "Målning",
-    "description": "Två flickor i mörka klänningar och röda halsdukar sitter tätt ihop i en blommig soffa framför ett ljust fönster och läser i samma bok."
+    "description": "Två flickor i mörka klänningar och röda halsdukar sitter tätt ihop i en blommig soffa framför ett ljust fönster. Den ena håller boken, den andra har armen om sin lagkamrat."
   },
   "arkiv-016": {
     "medium": "Målning",
-    "description": "Två små barn i ljusa kläder sitter mot gula kuddar under ett fönster och läser tillsammans i en stor bilderbok."
+    "description": "Två små barn i ljusa kläder sitter sida vid sida mot gula kuddar under ett fönster och läser i samma stora bilderbok. Ingen av dem leder med en sida."
   },
   "arkiv-017": {
     "medium": "Målning",
-    "description": "En kvinna i en stor, lysande gul klänning sitter mitt i en grönmönstrad soffa med armarna utsträckta längs ryggstödet."
+    "description": "En kvinna i en stor, lysande gul klänning sitter mitt i en grönmönstrad soffa med armarna utsträckta längs ryggstödet, från den ena kortändan till den andra."
   },
   "arkiv-018": {
     "medium": "Färgträsnitt",
-    "description": "En kvinna i grå klänning knäböjer vid en soffa med gult mönster och trycker ansiktet mot armen medan hon pressar ned en stor vit kudde."
+    "description": "En kvinna i grå klänning knäböjer vid en soffa med gult mönster och pressar ned en stor vit kudde, med ansiktet mot armen. Kudden gör fortfarande motstånd."
   },
   "arkiv-019": {
     "medium": "Målning",
-    "description": "En kvinna i vit spetsklänning och orange sjal ligger utsträckt på en soffa klädd i blommigt gult tyg, med en bok i handen."
+    "description": "En kvinna i vit spetsklänning och orange sjal ligger utsträckt på en soffa i blommigt gult tyg, med en bok i handen. Funktionärerna har svårt att se var klänningen slutar och soffan börjar."
   },
   "arkiv-020": {
     "medium": "Fotografiskt vykort",
-    "description": "Maud d’Orby med plymprydd huvudbonad, pärlhalsband och kort axelbandslös dräkt ligger på en randig soffa med en fjäderboa. Sepiafärgad bild."
+    "description": "Maud d’Orby med plymprydd huvudbonad, pärlhalsband och kort axelbandslös dräkt ligger på sned över en randig soffa med en fjäderboa, för att få ut varje centimeter av banan. Sepiafärgad bild."
   },
   "arkiv-021": {
     "medium": "Målning",
-    "description": "En kvinna i gul kjol och vit blus ligger på en grön soffa och läser en uppslagen tidning. I rummet finns en byrå, en dekorerad pelare och en röd matta."
+    "description": "En kvinna i gul kjol och vit blus ligger på en grön soffa och läser en tidning uppslagen i full bredd. Runt banan står en byrå, en dekorerad pelare och en röd matta."
   },
   "arkiv-022": {
     "medium": "Målning",
-    "description": "En kvinna med långt svart hår i vit kimono ligger på en divan med turkost överkast och håller en solfjäder. I bakgrunden syns draperier och tavlor."
+    "description": "En kvinna med långt svart hår i vit kimono har tagit hörnet av en divan med turkost överkast och håller en solfjäder. I bakgrunden syns draperier och tavlor."
   },
   "arkiv-023": {
     "medium": "Målning",
-    "description": "En kvinna med rött hår i en stor blå klänning sover på en ljus, blåmönstrad soffa framför en blommig tapet."
+    "description": "En kvinna med rött hår sover på en ljus, blåmönstrad soffa. Hennes stora blå klänning breder ut sig över nästan hela banan, långt före fötterna."
   },
   "arkiv-024": {
     "medium": "Målning",
-    "description": "En kvinna med mörkt hår i svart klänning ligger på en soffa med bruna kuddar och läser en bok."
+    "description": "En kvinna med mörkt hår i svart klänning ligger på en soffa med bruna kuddar och läser en bok, på väg mot ännu en sida."
   },
   "arkiv-025": {
     "medium": "Fotografi",
-    "description": "Fritz Lang ligger på mage på en soffa och läser, medan Thea von Harbou sitter bredvid med ett papper. På väggen hänger en stor matta med drakmönster och framför står ett soffbord med blommor."
+    "description": "Fritz Lang ligger på mage på en soffa och läser, medan Thea von Harbou sitter bredvid med ett papper, redo för en omtagning. På väggen hänger en stor matta med drakmönster och framför står ett soffbord med blommor."
   },
   "arkiv-026": {
     "medium": "Fotografi",
-    "description": "Lauri Pihkala ligger bakåtlutad i en svart lädersoffa med en skrivmaskin på låren och skriver."
+    "description": "Lauri Pihkala ligger bakåtlutad i en svart lädersoffa med en skrivmaskin på låren och skriver. Endast skrivmaskinsvagnen är i rörelse."
   },
   "arkiv-027": {
     "medium": "Fotografi",
-    "description": "En artist i blommig klänning och förkläde poserar halvliggande på en scensoffa med volanger och ser dramatiskt uppåt. Bakom syns scenografi med ett bord fullt av flaskor."
+    "description": "En artist i blommig klänning och förkläde ligger halvt på en scensoffa med volanger och ser dramatiskt uppåt, i full tävlingskoncentration. Bakom syns scenografi med ett bord fullt av flaskor."
   },
   "arkiv-028": {
     "medium": "Fotografi",
-    "description": "Ett barn i arbetskläder sover på en soffa med randigt överkast i ett enkelt rum med blommig tapet. På golvet vid ett bord med böcker står två leksaksdjur."
+    "description": "Ett barn i arbetskläder sover på en soffa med randigt överkast i ett enkelt rum med blommig tapet. Två leksaksdjur står som publik på golvet vid ett bord med böcker."
   },
   "arkiv-029": {
     "medium": "Fotografi",
-    "description": "En leende kvinna i rutig klänning ligger på en soffa med randiga kuddar, och ett litet barn ligger tätt intill henne."
+    "description": "En leende kvinna i rutig klänning ligger på en soffa med randiga kuddar, med ett litet barn tätt intill sig i en tät klunga."
   },
   "arkiv-030": {
     "medium": "Fotografi",
-    "description": "En leende flicka ligger på en soffa och stöder hakan mot handen. Bakom henne står en julgran med pappersgirlanger."
+    "description": "En leende flicka ligger på en soffa och stöder hakan mot handen. Bakom henne står en julgran med pappersgirlanger, och negativnumret syns i bildens överkant där startnumret borde sitta."
   },
   "arkiv-031": {
     "medium": "Fotografi",
-    "description": "En skrattande kvinna insvept i en handduk ligger i en soffa tillsammans med tre glada barn."
+    "description": "En skrattande kvinna insvept i en handduk ligger i en soffa tillsammans med tre glada barn som trängs på båda sidor om henne."
   },
   "arkiv-032": {
     "medium": "Fotografi",
-    "description": "Shirley Zwerus med långt mörkt hår och lugg ligger på en blommig soffa i en kort mönstrad klänning och ler. Bakom henne syns stora tygblommor och kuddar."
+    "description": "Shirley Zwerus med långt mörkt hår och lugg ligger på en blommig soffa i en kort mönstrad klänning och ler mot målkameran. Bakom henne syns stora tygblommor och kuddar."
   }
 }
