@@ -17,7 +17,9 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "seed:generate": "node scripts/generate-historical-seed.mjs",
     "pdf:templates": "node scripts/build-pdf-templates.mjs",
-    "pdf:samples": "esbuild scripts/pdf-samples.ts --bundle --platform=node --format=esm --outfile=dist/pdf-samples.mjs --log-level=warning && node dist/pdf-samples.mjs"
+    "pdf:samples": "esbuild scripts/pdf-samples.ts --bundle --platform=node --format=esm --outfile=dist/pdf-samples.mjs --log-level=warning && node dist/pdf-samples.mjs",
+    "db:restore-drill": "bash scripts/restore-drill.sh",
+    "db:backup:local": "mkdir -p backups && wrangler d1 export DB --local --output backups/local-$(date -u +%Y%m%dT%H%M%SZ).sql"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

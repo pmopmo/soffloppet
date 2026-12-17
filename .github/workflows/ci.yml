@@ -45,3 +45,5 @@ jobs:
         run: npm run build
       - name: Apply migrations and seed to a throwaway local D1
         run: npm run db:migrate:local && npm run db:seed:local
+      - name: Backup and restore drill (export, restore into empty D1, compare)
+        run: npm run db:restore-drill
