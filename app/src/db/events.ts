@@ -79,3 +79,15 @@ export async function listRaceClasses(db: D1Database, eventId: string): Promise<
     description: r.description,
   }));
 }
+
+/** A publicly visible race by slug. Drafts and historical entries are not returned. */
+export async function getPublicRaceBySlug(db: D1Database, slug: string): Promise<RaceEvent | null> {
+  const row = await db
+    .prepare(
+      `SELECT ${EVENT_COLUMNS} FROM events
+       WHERE slug = ?1 AND kind = 'race' AND status != 'draft'`,
+    )
+    .bind(slug)
+    .first<EventRow>();
+  return row ? toEvent(row) : null;
+}

@@ -45,3 +45,43 @@ export function textResponse(text: string, status = 200): Response {
   headers.set("Cache-Control", "no-store");
   return new Response(text, { status, headers });
 }
+
+/** Extra headers for pages that carry personal data or a private token. */
+export function markPrivate(res: Response): Response {
+  res.headers.set("Cache-Control", "no-store, private");
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return res;
+}
+
+/** 303 See Other (POST/redirect/GET). Never cached. */
+export function redirect(location: string): Response {
+  const headers = new Headers(SECURITY_HEADERS);
+  headers.set("Location", location);
+  headers.set("Cache-Control", "no-store, private");
+  return new Response(null, { status: 303, headers });
+}
+
+/**
+ * Rejects cross-site form posts. There are no cookies, so this isn't CSRF protection of a
+ * session; it stops other sites from creating registrations through a visitor's browser.
+ */
+export function isSameOriginPost(request: Request): boolean {
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site && site !== "same-origin" && site !== "none") return false;
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return false;
+  return true;
+}
+
+export const MAX_FORM_BYTES = 8 * 1024;
+
+/** Reads an urlencoded form body, or null if it is too large or of the wrong type. */
+export async function readSmallForm(request: Request): Promise<URLSearchParams | null> {
+  const type = request.headers.get("Content-Type") ?? "";
+  if (!type.startsWith("application/x-www-form-urlencoded")) return null;
+  const declared = Number(request.headers.get("Content-Length") ?? "0");
+  if (declared > MAX_FORM_BYTES) return null;
+  const text = await request.text();
+  if (new TextEncoder().encode(text).byteLength > MAX_FORM_BYTES) return null;
+  return new URLSearchParams(text);
+}
