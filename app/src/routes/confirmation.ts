@@ -1,30 +1,17 @@
-import { findRegistrationByPublicId } from "../db/registrations";
 import { formatSwedishDateRange } from "../domain/dates";
-import { digestsEqual, PUBLIC_ID_PATTERN, sha256Hex, TOKEN_PATTERN } from "../domain/tokens";
 import { htmlResponse, markPrivate } from "../http";
 import { html } from "../views/html";
 import { page } from "../views/layout";
-
-const STYLE_LABELS = { klassisk: "Klassisk stil", fristil: "Fristil" } as const;
-
-/** A wrong ID or token gets exactly the same answer, so nothing leaks about which exists. */
-function notFoundPrivate(): Response {
-  const body = html`<div class="container stack">
-  <h1>Anmälan hittades inte</h1>
-  <p>Länken är ogiltig eller ofullständig. Kontrollera att du har kopierat hela länken.</p>
-</div>`;
-  return markPrivate(htmlResponse(page({ title: "Anmälan hittades inte", body }), { status: 404 }));
-}
+import { authorize, notFoundPrivate, styleLabel } from "./access";
 
 export async function confirmationPage(request: Request, env: Env, publicId: string) {
-  const url = new URL(request.url);
-  const token = url.searchParams.get("token") ?? "";
-  if (!PUBLIC_ID_PATTERN.test(publicId) || !TOKEN_PATTERN.test(token)) return notFoundPrivate();
+  const access = await authorize(request, env, publicId);
+  if (!access) return notFoundPrivate();
+  const { reg, token } = access;
 
-  const reg = await findRegistrationByPublicId(env.DB, publicId);
-  if (!reg || !digestsEqual(await sha256Hex(token), reg.accessTokenHash)) return notFoundPrivate();
-
-  const privateLink = `${url.origin}/anmalan/${reg.publicId}?token=${token}`;
+  const base = `/anmalan/${reg.publicId}`;
+  const privateLink = `${new URL(request.url).origin}${base}?token=${token}`;
+  const pdf = (file: string) => `${base}/${file}.pdf?token=${token}`;
   const date = reg.eventDateLabel ?? formatSwedishDateRange(reg.eventStartsOn, reg.eventEndsOn);
   const body = html`<div class="container stack">
 <section class="confirmation" aria-labelledby="confirmation-title">
@@ -36,22 +23,27 @@ export async function confirmationPage(request: Request, env: Env, publicId: str
     <div><dt>Lopp</dt><dd>${reg.eventTitle}</dd></div>
     <div><dt>Datum</dt><dd>${date}</dd></div>
     <div><dt>Klass</dt><dd>${reg.raceClassLabel}</dd></div>
-    <div><dt>Stil</dt><dd>${reg.style ? STYLE_LABELS[reg.style] : "Bestäms på tävlingsdagen"}</dd></div>
+    <div><dt>Stil</dt><dd>${styleLabel(reg.style)}</dd></div>
     ${reg.greeting ? html`<div><dt>Hälsning</dt><dd>${reg.greeting}</dd></div>` : ""}
   </dl>
 </section>
 
 <section aria-labelledby="link-title">
   <h2 id="link-title">Din privata länk</h2>
-  <p>Spara länken. Den är det enda sättet att komma tillbaka till anmälan och hämta startbevis och nummerlapp. Vi har ingen e-postadress att skicka den till.</p>
+  <p>Spara länken. Den är det enda sättet att komma tillbaka till anmälan och hämta utskrifterna igen. Vi har ingen e-postadress att skicka den till.</p>
   <p><label for="private-link">Privat länk</label></p>
   <input id="private-link" class="link-field" type="text" readonly value="${privateLink}">
   <p class="warning"><strong>Dela inte länken med någon du inte vill ska se anmälan.</strong> Den som har länken kan se uppgifterna.</p>
 </section>
 
 <section aria-labelledby="prints-title">
-  <h2 id="prints-title">Startbevis och nummerlapp</h2>
-  <p>Utskrifterna förbereds av tävlingsledningen. De kan hämtas via din privata länk när de är klara.</p>
+  <h2 id="prints-title">Utskrifter</h2>
+  <p>Skriv ut i svartvitt eller färg. Startbeviset och gåvobeviset är i A4, nummerlappen i A5 (skrivs ut på A4 med "anpassa till sida").</p>
+  <ul class="downloads">
+    <li><a class="button" href="${pdf("startbevis")}">Startbevis (PDF, A4)</a></li>
+    <li><a class="button" href="${pdf("nummerlapp")}">Nummerlapp (PDF, A5)</a></li>
+    <li><a class="button button--secondary" href="${pdf("gavobevis")}">Gåvobevis (PDF, A4)</a> <span class="hint">Om du ger bort startplatsen${reg.greeting ? ", med din hälsning" : ""}.</span></li>
+  </ul>
 </section>
 </div>`;
   return markPrivate(htmlResponse(page({ title: "Anmälan bekräftad", body })));

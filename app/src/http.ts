@@ -85,3 +85,12 @@ export async function readSmallForm(request: Request): Promise<URLSearchParams |
   if (new TextEncoder().encode(text).byteLength > MAX_FORM_BYTES) return null;
   return new URLSearchParams(text);
 }
+
+/** A private PDF (personal data): never cached, never indexed, shown in the browser's viewer. */
+export function pdfResponse(bytes: Uint8Array, filename: string): Response {
+  const headers = new Headers(SECURITY_HEADERS);
+  headers.set("Content-Type", "application/pdf");
+  headers.set("Content-Disposition", `inline; filename="${filename}"`);
+  headers.set("Content-Length", String(bytes.byteLength));
+  return markPrivate(new Response(bytes, { status: 200, headers }));
+}

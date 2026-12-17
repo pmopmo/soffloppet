@@ -3,6 +3,7 @@ import { confirmationPage } from "./routes/confirmation";
 import { errorPage, notFoundPage } from "./routes/errors";
 import { eventPage } from "./routes/event";
 import { homePage } from "./routes/home";
+import { pdfDownload } from "./routes/pdf";
 import { registrationFormPage, submitRegistration } from "./routes/registration";
 
 // Static files in ./public are served by the platform before this handler runs;
@@ -41,6 +42,11 @@ const routes: Route[] = [
     method: "GET",
     pattern: new URLPattern({ pathname: "/anmalan/:publicId" }),
     handler: (r, env, p) => confirmationPage(r, env, p.publicId ?? ""),
+  },
+  {
+    method: "GET",
+    pattern: new URLPattern({ pathname: "/anmalan/:publicId/:file.pdf" }),
+    handler: (r, env, p) => pdfDownload(r, env, p.publicId ?? "", p.file ?? ""),
   },
   {
     method: "GET",
