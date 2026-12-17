@@ -11,7 +11,8 @@
   --color-surface: #f5f8fb;
   --color-text: #13202f;
   --color-muted: #4a5a6b;
-  --color-border: #d3dde7;
+  --color-border: #d3dde7; /* decorative lines only */
+  --color-field-border: #6b7c8f; /* form fields: ≥3:1 against white (WCAG 1.4.11) */
   --color-focus: #f4b400;
   --color-error: #b3261e;
   --color-error-soft: #fdecea;
@@ -75,9 +76,14 @@ a {
   text-underline-offset: 0.15em;
 }
 
+/* Focus ring: dark blue on light backgrounds (15:1), yellow on the dark header (8:1).
+   The yellow alone is only 1.9:1 against white, below WCAG's 3:1. */
 :focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+}
+.site-header :focus-visible {
+  outline-color: var(--color-focus);
 }
 
 .container {
@@ -103,6 +109,7 @@ a {
 }
 .skip-link:focus {
   top: var(--space-2);
+  outline-color: var(--color-focus);
 }
 
 /* Header */
@@ -265,7 +272,7 @@ a {
   font: inherit;
   padding: 0.7rem 0.8rem;
   min-height: 44px;
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--color-field-border);
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-text);

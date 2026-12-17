@@ -1,3 +1,8 @@
+# Headers for static files (CSS, favicon, robots.txt). Pages rendered by the Worker get
+# their headers from src/http.ts instead: _headers does not apply to Worker responses.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; frame-ancestors 'none'
+  Cross-Origin-Resource-Policy: same-origin
