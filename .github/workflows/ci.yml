@@ -39,6 +39,8 @@ jobs:
         run: npm run typecheck
       - name: Tests (workerd + local D1)
         run: npm test
+      - name: PDF templates are up to date (deterministic build)
+        run: npm run pdf:templates && git diff --exit-code -- src/pdf/templates.generated.ts
       - name: Build
         run: npm run build
       - name: Apply migrations and seed to a throwaway local D1
