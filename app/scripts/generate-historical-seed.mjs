@@ -4,11 +4,15 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildHistoricalSeedSql } from "./historical-seed.ts";
 
-const source = fileURLToPath(
-  new URL("../../content/historiska-lopp/soffloppet.json", import.meta.url),
-);
+const content = (name) =>
+  JSON.parse(
+    readFileSync(
+      fileURLToPath(new URL(`../../content/historiska-lopp/${name}`, import.meta.url)),
+      "utf8",
+    ),
+  );
 const target = fileURLToPath(new URL("../seed/historiska-lopp.sql", import.meta.url));
 
-const entries = JSON.parse(readFileSync(source, "utf8"));
-writeFileSync(target, buildHistoricalSeedSql(entries));
+const entries = content("soffloppet.json");
+writeFileSync(target, buildHistoricalSeedSql(entries, content("bildbeskrivningar.json")));
 console.log(`Wrote ${entries.length} historical races to seed/historiska-lopp.sql`);

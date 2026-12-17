@@ -14,6 +14,9 @@ CREATE TABLE images (
   source_url    TEXT NOT NULL CHECK (source_url LIKE 'https://%'),
   -- The remote original, kept for provenance only.
   original_url  TEXT CHECK (original_url IS NULL OR original_url LIKE 'https://%'),
+  -- For the alt text (see src/domain/images.ts): what kind of image, and what it shows.
+  medium        TEXT CHECK (medium IS NULL OR length(medium) BETWEEN 1 AND 40),
+  description   TEXT CHECK (description IS NULL OR length(description) BETWEEN 1 AND 300),
   -- 'needs_owner_check': the owner must confirm the terms before the image is published.
   review_status TEXT NOT NULL DEFAULT 'ok' CHECK (review_status IN ('ok', 'needs_owner_check')),
   created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
