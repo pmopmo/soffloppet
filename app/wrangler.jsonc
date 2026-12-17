@@ -1,5 +1,11 @@
-// Soffloppet registration app. Local development only from Claude Code;
-// the owner creates the D1 database and deploys (see PROGRESS.md).
+// Soffloppet registration app. Claude Code only runs it locally; the owner creates the D1
+// databases and deploys (see DEPLOY.md).
+//
+// Three setups:
+//   (top level)       local development: `npm run dev`, tests, local D1 "soffloppet-app-dev"
+//   env.staging       Worker "soffloppet-app-staging" on workers.dev, D1 "soffloppet-app-staging"
+//   env.production    Worker "soffloppet-app", D1 "soffloppet-app-prod", custom domain at cut-over
+// Bindings, vars and triggers are NOT inherited by environments, so each one repeats them.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "soffloppet-app",
@@ -14,12 +20,24 @@
     {
       "binding": "DB",
       "database_name": "soffloppet-app-dev",
-      // Placeholder: the owner replaces this with the real ID from
-      // `wrangler d1 create soffloppet-app-dev`. Local dev ignores it.
+      // Local only; never deployed. Local dev ignores the ID.
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ],
+  // Best-effort abuse protection (spec §5). Counters are per Cloudflare location and
+  // approximate. If a binding is missing the app allows the request (see src/ratelimit.ts).
+  "ratelimits": [
+    { "name": "REGISTER_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "PRIVATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "vars": {
+    // Shown on /integritet. Empty = the page says contact details are coming before launch.
+    "CONTACT_EMAIL": "",
+    // Registrations are deleted this many days after their event ends (daily cron job).
+    "RETENTION_DAYS": "90"
+  },
+  "triggers": { "crons": ["17 3 * * *"] },
   "dev": {
     "ip": "127.0.0.1",
     "port": 8787
@@ -29,5 +47,71 @@
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "workers_dev": false,
   "preview_urls": false,
-  "send_metrics": false
+  "send_metrics": false,
+
+  "env": {
+    "staging": {
+      "name": "soffloppet-app-staging",
+      // Staging lives on <name>.<account>.workers.dev only. It has its own database, so
+      // test registrations never mix with real ones.
+      "workers_dev": true,
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "soffloppet-app-staging",
+          // OWNER: replace with the ID printed by `wrangler d1 create soffloppet-app-staging`.
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "REGISTER_LIMITER",
+          "namespace_id": "2001",
+          "simple": { "limit": 10, "period": 60 }
+        },
+        {
+          "name": "PRIVATE_LIMITER",
+          "namespace_id": "2002",
+          "simple": { "limit": 60, "period": 60 }
+        }
+      ],
+      "vars": { "CONTACT_EMAIL": "", "RETENTION_DAYS": "90" },
+      "triggers": { "crons": ["17 3 * * *"] },
+      "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+    },
+    "production": {
+      "name": "soffloppet-app",
+      "workers_dev": false,
+      "preview_urls": false,
+      // OWNER, at cut-over (replaces the placeholder Worker on the domain):
+      // "routes": [{ "pattern": "soffloppet.se", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "soffloppet-app-prod",
+          // OWNER: replace with the ID printed by `wrangler d1 create soffloppet-app-prod`.
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "REGISTER_LIMITER",
+          "namespace_id": "3001",
+          "simple": { "limit": 10, "period": 60 }
+        },
+        {
+          "name": "PRIVATE_LIMITER",
+          "namespace_id": "3002",
+          "simple": { "limit": 60, "period": 60 }
+        }
+      ],
+      // OWNER: set CONTACT_EMAIL before launch (spec §5: deletion contact).
+      "vars": { "CONTACT_EMAIL": "", "RETENTION_DAYS": "90" },
+      "triggers": { "crons": ["17 3 * * *"] },
+      "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+    }
+  }
 }
