@@ -1,6 +1,6 @@
 # Soffloppet app: progress
 
-Last updated: 2026-12-17. **Status: stage 2 done (2026-12-17). Waiting for the owner's review before stage 3 (PDF).**
+Last updated: 2026-12-17. **Status: stage 3 done (2026-12-17). Waiting for the owner's review before stage 4 (hardening and launch prep).**
 
 ## Done
 - `git init` and an import commit of the docs and placeholder site (local only, no remote).
@@ -19,6 +19,34 @@ Last updated: 2026-12-17. **Status: stage 2 done (2026-12-17). Waiting for the o
 - **Stage 2 (2026-12-17):** the event page `/lopp/:slug`, the registration form (GET/POST
   `/lopp/:slug/anmalan`), atomic start-number allocation, the private link and the confirmation
   page `/anmalan/:publicId?token=…`. 56 tests at the end of stage 2 (59 after the alt-text work).
+
+- **Stage 3 (2026-12-17):** PDF start certificate (A4), bib (A5) and gift certificate (A4)
+  behind the private link, using approach C (owner's choice): a prebuilt template plus a
+  per-request text layer. 75 tests now.
+
+## Stage 3: PDFs
+### How (decision #1 resolved: option C, chosen by the owner after a benchmark)
+- **Measured first:** generating with pdf-lib and the full Inter font took ≈60 ms of CPU per PDF (143 ms cold), 6× over Workers Free's 10 ms. The owner looked at six alternatives side by side and chose **C**.
+- **C, how it works:** the whole design and the embedded font are built **once at build time** into three template PDFs (`npm run pdf:templates`, deterministic). Per request, `src/pdf/render.ts` appends only the personal text (name, bib, event, date, class, style, greeting) as a **PDF incremental update**: a new content stream with glyph IDs from the template's font, a new page-object revision, an xref section and a trailer. There is no PDF library and no font parsing at runtime.
+- **Measured CPU (Node, same V8 engine):** median 0.03 ms, max 1.1 ms (first call) per PDF. Bundle 244 KB.
+- **Font:** Inter (SIL OFL 1.1, no Reserved Font Name), subset with fonttools to Latin: Basic Latin, Latin-1, Latin Extended-A, typographic quotes and dashes, bullet, ellipsis, euro. That's 328 characters and 24 KB per weight. The originals and the licence are in `app/fonts/`. fonttools is a one-off tool, not a project dependency (`scripts/subset-fonts.sh`).
+- **pdf-lib and fontkit are dev dependencies only** (template build and tests). The Worker has **no npm runtime dependencies**.
+- **Layout:** each slot has a preferred size. Text that doesn't fit shrinks, and two-line slots (name, greeting) wrap at the most balanced space before shrinking below a minimum. A test checks that no slot ever overflows for any name. There's no kerning (layout tables were dropped in the subset); visually that's fine at these sizes.
+
+### What is verified
+- `npm run check` is green: 75 tests (14 new for PDFs).
+- Every PDF is parsed back with pdf-lib in the tests: one page, A4 or A5 landscape size, `%PDF-` header, exactly one incremental update, and the decoded text layer contains the expected name, bib and class. Metadata has no personal data.
+- All 328 supported characters render; a character the font lacks would print as "?" rather than crash, and the form prevents that case anyway.
+- **HTTP:** the three PDFs need the same token check as the confirmation page (a shared `authorize()`). They're served `application/pdf`, `no-store`, `noindex`, `inline`, with a file name that holds only the bib number (`startbevis-12.pdf`). Wrong tokens, other people's tokens and unknown file names all get the same 404. The confirmation page links to all three.
+- **Outside the tests:** `npm run pdf:samples` validates 7 samples with poppler (`pdfinfo`, `pdftotext`) and renders them with Ghostscript. I inspected the renders: normal and long names (wrapped onto two lines), a 60-character name with no spaces (shrinks to about 10 pt), a 5-digit bib, the gift certificate with and without a greeting, and Polish/Czech names (Łucja Šťastná). An end-to-end run through `wrangler dev` (register → download all three → `pdfinfo`/`pdftotext`, wrong token → 404) passed.
+- **Not verified:** viewing in Adobe Reader, iOS/macOS Preview and Chrome's built-in viewer (only poppler, Ghostscript and pdf-lib were available), and printing on paper (black and white, A5 on A4). **Owner: please open the PDFs in your usual viewers and do one test print.**
+
+### Decisions and changes
+- **Stage 2 validation tightened:** names and greetings may only use characters the PDF font has. Others (emoji, Chinese, Cyrillic…) get a Swedish error naming the characters, e.g. "Namnet innehåller tecken som inte kan skrivas ut på startbeviset (🛋 王). Använd latinska bokstäver …". Before, emoji were allowed.
+- **Bib in A5 landscape;** the confirmation page says to print it with "fit to page" on A4. Spec FR-06 allows A5 or A4.
+- **Gift certificate is always offered** (also without a greeting). With a greeting it shows the greeting prominently.
+- **PDF footers say "Svenska Soffloppsförbundet" (owner's request, 2026-12-17).** The owner wrote "Soffloppsörbundet"; I read that as a dropped "f". **Open:** the PDF header band, the PDF author metadata, the website (header and footer notice) and docs/01 still say "Svenska Soffsportförbundet". Decide whether to rename everywhere.
+- **Template changes need a rebuild:** a design change means `npm run pdf:templates` and a commit; CI checks this.
 
 ## Stage 2: what is verified
 - `npm run check` is green: lint, type check, 56 tests, build.
@@ -144,9 +172,9 @@ npm run check      # lint, type check, tests, build
 More details are in `app/README.md`.
 
 ## Risks and open points
-- **The PDF CPU limit (decision #1)** is still the biggest unknown. It gets measured early in stage 3.
+- **PDF CPU on the real platform:** measured locally (0.03 ms median). The first real measurement happens after the owner deploys. `wrangler dev` doesn't enforce the 10 ms limit.
 - **Price of the Rate Limiting binding:** the docs don't state it. The owner checks before launch.
-- **Upgrades:** pdf-lib is unmaintained (stage 3). TypeScript 7 / typescript-eslint compatibility doesn't matter (we use Biome), but TS stays on 6.0 until Wrangler's types are confirmed on 7.
+- **Upgrades:** pdf-lib is unmaintained, but it's now only used at build time and in tests. TypeScript 7 / typescript-eslint compatibility doesn't matter (we use Biome), but TS stays on 6.0 until Wrangler's types are confirmed on 7.
 - **`compatibility_date` is 2026-12-01.** Bump it on purpose, not automatically.
 - **Real people in the archive (for the owner to decide before the archive page is published):** some entries name real people in a joke result, e.g. Jane Morris, Fritz Lang and Thea von Harbou, Lauri Pihkala and Shirley Zwerus. Some may still be alive or have living close relatives. Spec FR-07 (no public names without consent) is written for registrations, not for editorial content, but it's worth a deliberate decision. Nothing is published in stage 1.
 - **Noticed while describing the images (for the owner, before the archive page is published):**

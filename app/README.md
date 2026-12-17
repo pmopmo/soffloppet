@@ -58,6 +58,22 @@ tests/            Vitest tests (workerd + local D1)
 | `GET /anmalan/:publicId?token=…` | Private confirmation page (`no-store`, `noindex`)                   |
 | `GET /healthz`                   | Health check (queries D1)                                           |
 
+## PDFs
+
+The PDFs are a prebuilt template plus a per-request text layer (no PDF library at runtime):
+
+- `fonts/`: Latin subsets of Inter (OFL, `fonts/OFL.txt`); originals in `fonts/source/`.
+  Rebuild with `scripts/subset-fonts.sh` (needs fonttools, see the script header).
+- `npm run pdf:templates`: draws the three designs in `scripts/build-pdf-templates.mjs` and writes
+  `src/pdf/templates.generated.ts`. Deterministic; CI fails if it is out of date. Run it after
+  changing a design or the fonts.
+- `src/pdf/render.ts`: appends name, bib, event etc. as a PDF incremental update.
+- `npm run pdf:samples`: writes sample PDFs to `dist/pdf-samples/`, validates them with
+  poppler and renders PNG previews with Ghostscript if installed, and measures CPU per PDF.
+
+Names may only contain characters the embedded font has (Latin incl. åäö, see
+`SUPPORTED_CHARS`); the form rejects others with a clear message.
+
 ## Adding an event
 
 Copy `seed/mellandagsvilan-2026.sql`, change the IDs, slug, dates and classes, and run it with
