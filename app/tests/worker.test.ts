@@ -26,14 +26,14 @@ describe("home page (smoke test through the Worker)", () => {
     const body = await (await fetchApp("/")).text();
     expect(body.includes('href="/lopp/mellandagsvilan-2026/anmalan"')).toBe(openNow);
 
-    await env.DB.prepare("UPDATE events SET status = 'closed'").run();
+    await env.DB.prepare("UPDATE events SET status = 'closed' WHERE kind = 'race'").run();
     const closed = await (await fetchApp("/")).text();
     expect(closed).not.toContain("/anmalan");
     expect(closed).toContain("Anmälan stängd");
   });
 
   it("hides draft events", async () => {
-    await env.DB.prepare("UPDATE events SET status = 'draft'").run();
+    await env.DB.prepare("UPDATE events SET status = 'draft' WHERE kind = 'race'").run();
     const body = await (await fetchApp("/")).text();
     expect(body).not.toContain("Mellandagsvilan 2026");
     expect(body).toContain("Inga lopp just nu");

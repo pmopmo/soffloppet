@@ -45,13 +45,25 @@ describe("D1 schema and seed (local D1)", () => {
       .run();
     await runSeed();
     const counts = await env.DB.prepare(
-      `SELECT (SELECT count(*) FROM events) AS events,
+      `SELECT (SELECT count(*) FROM events WHERE kind = 'race') AS races,
+              (SELECT count(*) FROM events WHERE kind = 'historical') AS historical,
+              (SELECT count(*) FROM results) AS results,
+              (SELECT count(*) FROM images) AS images,
+              (SELECT count(*) FROM participants) AS participants,
               (SELECT count(*) FROM race_classes) AS classes,
               (SELECT next_bib FROM bib_counters WHERE event_id = ?1) AS next_bib`,
     )
       .bind(EVENT_ID)
       .first();
-    expect(counts).toEqual({ events: 1, classes: 4, next_bib: 42 });
+    expect(counts).toEqual({
+      races: 1,
+      historical: 32,
+      results: 32,
+      images: 32,
+      participants: 32,
+      classes: 4,
+      next_bib: 42,
+    });
   });
 
   it("rejects invalid slugs, statuses and date ranges", async () => {

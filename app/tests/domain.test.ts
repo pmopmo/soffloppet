@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { formatSwedishDate, formatSwedishDateRange, swedishToday } from "../src/domain/dates";
-import { isRegistrationOpen, type RaceEvent } from "../src/domain/events";
+import { formatEventDate, isRegistrationOpen, type RaceEvent } from "../src/domain/events";
 import { escapeHtml, html, raw } from "../src/views/html";
 
 const event: RaceEvent = {
   id: "e",
   slug: "mellandagsvilan-2026",
   title: "Mellandagsvilan 2026",
+  kind: "race",
   year: 2026,
   description: "",
   startsOn: "2026-12-26",
   endsOn: "2026-12-31",
+  datePrecision: "day",
+  dateLabel: null,
   status: "open",
 };
 
@@ -31,6 +34,15 @@ describe("Swedish dates", () => {
   });
 });
 
+describe("event dates", () => {
+  it("shows the stored label for fuzzy dates and a Swedish range otherwise", () => {
+    expect(formatEventDate(event)).toBe("26–31 december 2026");
+    expect(
+      formatEventDate({ ...event, datePrecision: "approximate", dateLabel: "Omkring 1879" }),
+    ).toBe("Omkring 1879");
+  });
+});
+
 describe("registration window", () => {
   it("is open from seeding (before the race) until the last race day, Swedish time", () => {
     expect(isRegistrationOpen(event, new Date("2026-12-17T12:00:00Z"))).toBe(true);
@@ -42,6 +54,7 @@ describe("registration window", () => {
     const now = new Date("2026-12-20T12:00:00Z");
     expect(isRegistrationOpen({ ...event, status: "closed" }, now)).toBe(false);
     expect(isRegistrationOpen({ ...event, status: "draft" }, now)).toBe(false);
+    expect(isRegistrationOpen({ ...event, kind: "historical" }, now)).toBe(false);
   });
 });
 

@@ -9,9 +9,15 @@ await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
 // ...and start every test from the freshly seeded state, so tests are independent.
 beforeEach(async () => {
   await env.DB.batch(
-    ["registrations", "participants", "bib_counters", "race_classes", "events"].map((t) =>
-      env.DB.prepare(`DELETE FROM ${t}`),
-    ),
+    [
+      "results",
+      "registrations",
+      "participants",
+      "bib_counters",
+      "race_classes",
+      "events",
+      "images",
+    ].map((t) => env.DB.prepare(`DELETE FROM ${t}`)),
   );
   await runSeed();
 });
