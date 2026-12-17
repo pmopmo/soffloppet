@@ -89,7 +89,7 @@ function header(page, fonts, [w, h], right) {
     font: "bold",
     color: WHITE,
   });
-  drawText(page, fonts, "SVENSKA SOFFSPORTFÖRBUNDET", {
+  drawText(page, fonts, "SVENSKA SOFFLOPPSFÖRBUNDET", {
     x: MARGIN,
     y: h - 75,
     size: 9,
@@ -307,7 +307,7 @@ async function buildTemplate(design) {
   const doc = await PDFDocument.create({ updateMetadata: false });
   doc.registerFontkit(fontkit);
   doc.setTitle(design.title);
-  doc.setAuthor("Svenska Soffsportförbundet (fiktivt)");
+  doc.setAuthor("Svenska Soffloppsförbundet (fiktivt)");
   doc.setProducer("Soffloppet");
   doc.setCreator("Soffloppet");
   doc.setLanguage("sv-SE");

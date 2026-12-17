@@ -1,7 +1,7 @@
 import { html, type SafeHtml } from "./html";
 
 export const SITE_NAME = "Soffloppet";
-export const ORGANISER = "Svenska Soffsportförbundet";
+export const ORGANISER = "Svenska Soffloppsförbundet";
 
 interface PageOptions {
   title: string;

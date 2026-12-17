@@ -45,7 +45,7 @@ Last updated: 2026-12-17. **Status: stage 3 done (2026-12-17). Waiting for the o
 - **Stage 2 validation tightened:** names and greetings may only use characters the PDF font has. Others (emoji, Chinese, Cyrillic…) get a Swedish error naming the characters, e.g. "Namnet innehåller tecken som inte kan skrivas ut på startbeviset (🛋 王). Använd latinska bokstäver …". Before, emoji were allowed.
 - **Bib in A5 landscape;** the confirmation page says to print it with "fit to page" on A4. Spec FR-06 allows A5 or A4.
 - **Gift certificate is always offered** (also without a greeting). With a greeting it shows the greeting prominently.
-- **PDF footers say "Svenska Soffloppsförbundet" (owner's request, 2026-12-17).** The owner wrote "Soffloppsörbundet"; I read that as a dropped "f". **Open:** the PDF header band, the PDF author metadata, the website (header and footer notice) and docs/01 still say "Svenska Soffsportförbundet". Decide whether to rename everywhere.
+- **The fictional organiser is now "Svenska Soffloppsförbundet" (owner's decision, 2026-12-17),** everywhere in the app: website header and fiction notice, PDF header band, PDF footers and PDF author metadata. (The owner first wrote "Soffloppsörbundet"; read as a dropped "f" and confirmed by the follow-up.) **Not changed:** the live placeholder `site/index.html` (off-limits per CLAUDE.md; the owner updates it on their next placeholder deploy if wanted), and the owner's documents docs/01 and PLAN-under-construction.md, which still say "Svenska Soffsportförbundet".
 - **Template changes need a rebuild:** a design change means `npm run pdf:templates` and a commit; CI checks this.
 
 ## Stage 2: what is verified
