@@ -1,6 +1,9 @@
 import { textResponse } from "./http";
+import { confirmationPage } from "./routes/confirmation";
 import { errorPage, notFoundPage } from "./routes/errors";
+import { eventPage } from "./routes/event";
 import { homePage } from "./routes/home";
+import { registrationFormPage, submitRegistration } from "./routes/registration";
 
 // Static files in ./public are served by the platform before this handler runs;
 // everything else (all HTML) is rendered here.
@@ -21,6 +24,26 @@ const routes: Route[] = [
   },
   {
     method: "GET",
+    pattern: new URLPattern({ pathname: "/lopp/:slug" }),
+    handler: (_r, env, p) => eventPage(env, p.slug ?? ""),
+  },
+  {
+    method: "GET",
+    pattern: new URLPattern({ pathname: "/lopp/:slug/anmalan" }),
+    handler: (_r, env, p) => registrationFormPage(env, p.slug ?? ""),
+  },
+  {
+    method: "POST",
+    pattern: new URLPattern({ pathname: "/lopp/:slug/anmalan" }),
+    handler: (r, env, p) => submitRegistration(r, env, p.slug ?? ""),
+  },
+  {
+    method: "GET",
+    pattern: new URLPattern({ pathname: "/anmalan/:publicId" }),
+    handler: (r, env, p) => confirmationPage(r, env, p.publicId ?? ""),
+  },
+  {
+    method: "GET",
     pattern: new URLPattern({ pathname: "/healthz" }),
     handler: async (_r, env) => {
       await env.DB.prepare("SELECT 1").first();
@@ -33,11 +56,12 @@ export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
     try {
-      let pathMatched = false;
+      const allowed = new Set<string>();
       for (const route of routes) {
         const match = route.pattern.exec(url);
         if (!match) continue;
-        pathMatched = true;
+        allowed.add(route.method);
+        if (route.method === "GET") allowed.add("HEAD");
         const isHead = request.method === "HEAD" && route.method === "GET";
         if (request.method !== route.method && !isHead) continue;
         const params = Object.fromEntries(
@@ -47,9 +71,9 @@ export default {
         );
         return await route.handler(request, env, params);
       }
-      if (pathMatched) {
+      if (allowed.size > 0) {
         const res = textResponse("Method Not Allowed", 405);
-        res.headers.set("Allow", "GET, HEAD, POST");
+        res.headers.set("Allow", [...allowed].join(", "));
         return res;
       }
       return notFoundPage();

@@ -1,7 +1,8 @@
 import { getFeaturedEvent, listRaceClasses } from "../db/events";
 import { swedishToday } from "../domain/dates";
-import { formatEventDate, isRegistrationOpen } from "../domain/events";
+import { isRegistrationOpen } from "../domain/events";
 import { htmlResponse } from "../http";
+import { classList, closedNotice, eventFacts } from "../views/event";
 import { html } from "../views/html";
 import { page } from "../views/layout";
 
@@ -13,27 +14,20 @@ export async function homePage(env: Env, now: Date = new Date()): Promise<Respon
   const eventSection = event
     ? html`<section class="event-card" aria-labelledby="event-title">
   <p class="eyebrow">${open ? "Anmälan öppen" : "Anmälan stängd"}</p>
-  <h2 id="event-title">${event.title}</h2>
-  <dl class="facts">
-    <div><dt>Datum</dt><dd>${formatEventDate(event)}</dd></div>
-    <div><dt>Distans</dt><dd>0 meter</dd></div>
-    <div><dt>Underlag</dt><dd>Valfri soffa</dd></div>
-    <div><dt>Avgift</dt><dd>Gratis</dd></div>
-  </dl>
+  <h2 id="event-title"><a href="/lopp/${event.slug}">${event.title}</a></h2>
+  ${eventFacts(event)}
   <p>${event.description}</p>
   ${
     open
       ? html`<p><a class="button" href="/lopp/${event.slug}/anmalan">Anmäl dig gratis</a></p>`
-      : html`<p class="muted">Anmälan till ${event.title} är stängd. Vila i väntan på nästa lopp.</p>`
+      : closedNotice(event)
   }
 </section>
 ${
   classes.length > 0
     ? html`<section aria-labelledby="classes-title">
   <h2 id="classes-title">Tävlingsklasser</h2>
-  <ul class="class-list">
-    ${classes.map((c) => html`<li><strong>${c.label}</strong> <span>${c.description}</span></li>`)}
-  </ul>
+  ${classList(classes)}
 </section>`
     : ""
 }`
