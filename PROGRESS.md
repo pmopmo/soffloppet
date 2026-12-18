@@ -1,6 +1,13 @@
 # Soffloppet app: progress
 
-Last updated: 2026-12-17. **Status: stage 4 done (2026-12-17). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
+Last updated: 2026-12-18. **Status: stage 4 done (2026-12-17). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
+
+## Resume here (next session)
+- **Where things stand (2026-12-18):** spec stages 1–4 are done and committed; the working tree is clean. `cd app && npm run check` is green (88 tests). Nothing is deployed.
+- **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work.
+- **Local state:** the local D1 was reset on 2026-12-18 (seed only: 1 open race + 32 historical, no registrations). The dev server is not running between sessions. Start it with `cd app && npm run dev` (http://127.0.0.1:8787).
+- **Nothing is waiting on Claude.** Next work is the owner's choice: stage 5 items, the "Historiska resultat" page (after the archive decisions), the design choice, or fixes after staging.
+- **Owner's working style so far:** short instructions; wants to *see* options rendered before choosing (the PDF samples page worked well); approves proposals in bulk; cares about the alt text and the jokes' tone.
 
 ## Done
 - `git init` and an import commit of the docs and placeholder site (local only, no remote).
