@@ -14,11 +14,12 @@ status is in `../PROGRESS.md`.
 ```sh
 npm install              # install scripts are allowed only for esbuild and workerd (see allowScripts)
 npm run db:migrate:local # create the local D1 schema (.wrangler/state)
-npm run db:seed:local    # seed Mellandagsvilan 2026 + 32 historical races (safe to re-run)
+npm run db:seed:local    # seed Mellandagsvilan 2026, Vårslöheten 2027 + 32 historical races (re-runnable)
 npm run dev              # http://127.0.0.1:8787 (localhost only)
 ```
 `npm run db:reset:local` deletes the local database and migrates and seeds it again.
 
+Before a deploy, `npm run preflight -- staging|production` checks the config.
 Deploying, staging/production, backups and the launch checklist: **[DEPLOY.md](DEPLOY.md)**
 (for the owner; nothing here deploys).
 

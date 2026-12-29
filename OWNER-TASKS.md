@@ -6,30 +6,35 @@ the commands are in `app/DEPLOY.md`.
 
 ## Before the first deploy (blocking launch)
 
-- [ ] **Rate limiter price.** Check whether the Workers Rate Limiting binding is free on your
-      plan. Neither its docs nor the Workers pricing page say so. If it isn't free, remove the
-      `ratelimits` blocks in `app/wrangler.jsonc` (the app keeps working without them).
-      *DEPLOY.md §0.*
-- [ ] **Contact address.** Set `CONTACT_EMAIL` under `env.production.vars` (and staging if you
-      want) in `app/wrangler.jsonc`. It's shown on `/integritet` for people who lost their link.
-- [ ] **Privacy text.** Read `/integritet` (`app/src/routes/privacy.ts`) and add who runs the
-      site if you want to be named.
-- [ ] **Retention.** Confirm 90 days after the race ends (`RETENTION_DAYS`), or pick another number.
-- [ ] **PDFs in real viewers.** Open start certificate, bib, gift certificate and diploma in Adobe
-      Reader, Preview/iOS and Chrome, and do one black-and-white test print (the A5 bib is
-      printed on A4 with "fit to page"). Sample PDFs: `cd app && npm run pdf:samples` →
-      `app/dist/pdf-samples/`.
+- [ ] **Email Routing for kontakt@soffloppet.se.** The address is now on `/integritet`, but
+      the zone has a null MX, so mail bounces until you set up Cloudflare Email Routing (free)
+      and forward it to your mailbox. Steps: *DEPLOY.md §0.2.*
+- [ ] **Vårslöheten dates.** Seeded as 13–14 March 2027 (my default). Change
+      `app/seed/varsloheten-2027.sql` before seeding production if you want other dates, and
+      read the race description there.
+- [ ] **Rate limiter.** Still no official price (checked 2026-12-29). On Workers Free nothing
+      can be charged; if staging refuses the binding, remove the `ratelimits` blocks.
+      *DEPLOY.md §0.1.*
+- [x] Privacy text read; 90-day retention confirmed (2026-12-29).
+- [x] PDFs checked in real viewers and printed; gift QR code scanned (2026-12-29).
+- [x] Diploma and "Målgång" texts and defaults approved (2026-12-29).
 
 ## Deploy (you run these; Claude Code has no Cloudflare access)
 
+Run `npm run preflight -- staging|production` before each deploy; it stops on anything
+missing. *DEPLOY.md §1.*
+
 - [ ] `wrangler login`; create the D1 databases `soffloppet-app-staging` and `soffloppet-app-prod`;
       paste their IDs into `app/wrangler.jsonc`; `npm run types`; commit. *DEPLOY.md §1.*
-- [ ] Staging: migrate, seed, deploy, then go through the acceptance checklist. *DEPLOY.md §2, §6.*
-- [ ] Production: migrate, seed, note a Time Travel bookmark. *DEPLOY.md §3.*
-- [ ] Cut-over: take `soffloppet.se` off the placeholder Worker, uncomment `routes` in
-      `env.production`, deploy, check `/healthz`, run the checklist again. *DEPLOY.md §3.*
-- [ ] In launch week, look at the dashboard metrics: CPU per request, errors, daily limits, and
-      that the daily cron trigger exists. *DEPLOY.md §6–8.*
+- [ ] Staging: check, e2e, preflight, migrate, seed (3 files), deploy, then the acceptance
+      checklist. *DEPLOY.md §2, §6.*
+- [ ] Production: preflight, migrate, seed (3 files), note a Time Travel bookmark. *DEPLOY.md §3.*
+- [ ] Cut-over: take **both** `soffloppet.se` and `www.soffloppet.se` off the placeholder
+      Worker, uncomment `routes` in `env.production`, preflight, deploy; check `/healthz`, the
+      www redirect and Always Use HTTPS; run the checklist again. *DEPLOY.md §3.*
+- [ ] In launch week, look at the dashboard metrics: CPU per request (gift certificate with QR
+      code is the heaviest, ≈1 ms measured locally), errors, daily limits, and that the daily
+      cron trigger exists. *DEPLOY.md §6–8.*
 - [ ] Delete your production test registrations through their private links.
 
 ## Git and CI
@@ -38,15 +43,6 @@ the commands are in `app/DEPLOY.md`.
       are needed: CI only checks, it never deploys.
 
 ## Decisions you may want to revisit (defaults are in place)
-
-- [ ] **QR code on the gift certificate (new 2026-12-29).** Print a gift certificate and scan
-      the QR code with your phone (iPhone camera and an Android phone if you can). It should open
-      the private page. Samples: `app/dist/pdf-samples/gavobevis*.png`. Check the caption text.
-- [ ] **Diploma and "Målgång" (new 2026-12-29).** Try it locally: register, report a finish
-      on the private page, download the diploma (`app/dist/pdf-samples/diplom*.png` shows both
-      versions). Check the jokes and the defaults: optional self-reported time; everyone gets a
-      "Pågående" diploma once the race is over; every finisher is "Delad förstaplats"; no undo
-      of a finish. *PROGRESS.md, stage 5 decisions.*
 
 - [ ] **Organiser name on the live placeholder.** `site/index.html` (lines 23 and 102) still says
       "Svenska Soffsportförbundet". Claude Code must not touch `site/`. Change it yourself, or
@@ -77,8 +73,9 @@ The page is not built and waits for your go-ahead. Before it goes public:
 
 ## Next with Claude Code (when you come back)
 
-Stages 1–4 are done, plus "results + diploma" from stage 5. The other stage 5 parts are open if
-you want them: several events per year (small), public results with consent (needs moderation
+Stages 1–4 are done, plus "results + diploma" from stage 5, the gift QR code, browser tests
+and launch prep. The other stage 5 parts are open if you want them: a list of the year's races
+on the home page (small; today only the next race is shown), public results with consent (needs moderation
 and privacy decisions), accounts / returning participants (large; decision memo first). Other
 options: the archive page (after the decisions above), the design choice, or fixes after your
 staging test.

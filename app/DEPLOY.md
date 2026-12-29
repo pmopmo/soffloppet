@@ -4,15 +4,30 @@ For the owner. Claude Code has no Cloudflare access and has run none of the comm
 touch Cloudflare below; everything here was only tested locally (see "What was tested locally").
 Run all commands from `app/`.
 
-## 0. Before the first deploy (decisions and checks)
+## 0. Before the first deploy
 
-| #   | What                                                                                                                                                                                                                                                                                                          | Why                                      |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 1   | **Check that the Workers Rate Limiting binding is free on your plan.** The docs page doesn't state a price or plan. If it isn't free, delete the two `ratelimits` blocks per environment in `wrangler.jsonc`: the app then runs without rate limiting (it never blocks visitors when the binding is missing). | No paid services without approval.       |
-| 2   | **Set `CONTACT_EMAIL`** in `env.production.vars` (and staging if you like). Shown on `/integritet` for people who lost their private link.                                                                                                                                                                    | Spec §5: deletion contact before launch. |
-| 3   | **Read `/integritet`** (the privacy text, `src/routes/privacy.ts`). It says Cloudflare processes the data for us, retention is `RETENTION_DAYS` (90) after the race ends, and backups disappear within 7 days. Add who runs the site if you want to be named.                                                 | It's your promise to visitors.           |
-| 4   | Retention: 90 days after the race (`RETENTION_DAYS`). Change it if you prefer.                                                                                                                                                                                                                                | Default chosen by Claude.                |
-| 5   | Open the PDFs in Adobe Reader, Preview/iOS and Chrome, and do one black-and-white print (A4 start certificate and diploma, A5 bib fitted to A4).                                                                                                                                                              | Not possible to test here.               |
+Done or decided (2026-12-29): privacy text read, 90-day retention confirmed, PDFs and the gift
+QR code checked in real viewers and on paper, diploma texts approved, `CONTACT_EMAIL` set to
+`kontakt@soffloppet.se` for staging and production, www → apex redirect built, Vårslöheten 2027
+seeded. Left:
+
+1. **Rate Limiting binding.** Cloudflare's docs still don't state a price (checked
+   2026-12-29). A Workers **Free** account has no billing, so it can't be charged; the worst
+   case is that the deploy is refused. Staging shows that. If it is refused, delete the
+   `ratelimits` blocks of that environment in `wrangler.jsonc` (the app runs without them).
+   Don't upgrade to Workers Paid for it without deciding to.
+2. **Mailbox for kontakt@soffloppet.se** (Cloudflare Email Routing, free). The zone has a
+   "null MX" today, so mail to the address would bounce. In the dashboard: _soffloppet.se →
+   Email → Email Routing → Get started_.
+   - Add your own mailbox as **destination address** and confirm the mail Cloudflare sends.
+   - Create the **custom address** `kontakt@soffloppet.se` → forward to that mailbox.
+   - Let the wizard **replace the DNS records**: it removes `MX 0 .` and the SPF
+     `v=spf1 -all` and adds its own MX records and SPF. Keep the `_dmarc` record.
+   - Test: send a mail to kontakt@soffloppet.se from another account.
+
+   Until this works, the address on `/integritet` leads nowhere: set it up before production.
+3. **Vårslöheten dates:** seeded as **13–14 March 2027** (`seed/varsloheten-2027.sql`, a
+   default). Change them in that file _before_ seeding production if you want other dates.
 
 ## 1. One-time setup
 
@@ -29,11 +44,19 @@ the top-level all-zero ID is local-only and stays as it is). Then `npm run types
 
 No secrets are needed: there are no API keys. `.dev.vars.example` explains this.
 
+**Preflight:** `npm run preflight -- staging` (or `production`) checks the config for that
+environment before every deploy: database ID, contact address, retention cron, logs without
+tokens, rate limiters, routes, uncommitted changes. It reads files only and stops (exit 1) on a
+blocking problem.
+
 ## 2. Staging
 
 ```sh
+npm run check && npm run e2e
+npm run preflight -- staging
 npx wrangler d1 migrations apply DB --env staging --remote
 npx wrangler d1 execute DB --env staging --remote --file seed/mellandagsvilan-2026.sql
+npx wrangler d1 execute DB --env staging --remote --file seed/varsloheten-2027.sql
 npx wrangler d1 execute DB --env staging --remote --file seed/historiska-lopp.sql
 npx wrangler deploy --env staging
 ```
@@ -44,23 +67,32 @@ Then go through the **acceptance checklist** (section 6) on staging.
 ## 3. Production and cut-over
 
 ```sh
+npm run preflight -- production      # warns "No routes" here: that's expected before cut-over
 npx wrangler d1 migrations apply DB --env production --remote
 npx wrangler d1 execute DB --env production --remote --file seed/mellandagsvilan-2026.sql
+npx wrangler d1 execute DB --env production --remote --file seed/varsloheten-2027.sql
 npx wrangler d1 execute DB --env production --remote --file seed/historiska-lopp.sql
 npx wrangler d1 time-travel info DB --env production     # note the bookmark
 ```
 
-Cut-over (the domain moves from the placeholder Worker to the app):
+Launching after 31 December? The Mellandagsvilan seed can stay: it shows up only as a past
+race, and the home page features Vårslöheten.
 
-1. In the Cloudflare dashboard, remove the custom domain `soffloppet.se` from the placeholder
-   Worker (the one deployed from the repo root).
-2. In `app/wrangler.jsonc`, uncomment `routes` under `env.production`.
-3. `npx wrangler deploy --env production`
-4. Check `https://soffloppet.se/healthz` (says `ok`) and run the acceptance checklist once
-   more, quickly.
+Cut-over (both hosts move from the placeholder Worker to the app):
 
-**Roll back:** `npx wrangler rollback --env production` for a bad app version; or move the
-domain back to the placeholder Worker (dashboard), which is unchanged.
+1. In the Cloudflare dashboard, remove the custom domains `soffloppet.se` **and**
+   `www.soffloppet.se` from the placeholder Worker (`soffloppet`, deployed from the repo root).
+2. In `app/wrangler.jsonc`, uncomment `routes` under `env.production` (both hosts).
+3. `npm run preflight -- production` (now without the routes warning), commit, then
+   `npx wrangler deploy --env production`.
+4. Check `https://soffloppet.se/healthz` (says `ok`), that `https://www.soffloppet.se/` lands
+   on `https://soffloppet.se/` (301), and that `http://` goes to `https://` (zone setting
+   _SSL/TLS → Edge Certificates → Always Use HTTPS_: turn it on if it isn't). Then run the
+   acceptance checklist once more, quickly.
+5. Optional, later: HSTS (same page) once HTTPS has been stable for a while.
+
+**Roll back:** `npx wrangler rollback --env production` for a bad app version; or move both
+domains back to the placeholder Worker (dashboard), which is unchanged.
 
 The production Worker is named `soffloppet-app`, the same name as the top-level local config,
 so `wrangler dev` without `--env` never touches it: local dev uses only local D1.
@@ -120,7 +152,9 @@ report nothing to apply. CI runs the drill on every push.
 - [ ] Print the gift certificate and scan its QR code with a phone: it opens the private page.
 - [ ] Two registrations from two devices at the same time get different bib numbers.
 - [ ] Delete a test registration through its link: the link and PDFs stop working.
-- [ ] `/integritet` shows your contact address.
+- [ ] `/integritet` shows kontakt@soffloppet.se, and a test mail to it reaches you.
+- [ ] `https://www.soffloppet.se/lopp/mellandagsvilan-2026` redirects to the same page without www.
+- [ ] The Vårslöheten 2027 race page and form work (`/lopp/varsloheten-2027`).
 - [ ] No names visible anywhere public (home, race page).
 - [ ] The footer's "fictional" notice is visible on every page and on the PDFs.
 - [ ] `/healthz` says `ok`.
@@ -151,7 +185,7 @@ money. Watch the dashboard metrics in launch week.
 
 ## What was tested locally
 
-`npm run check` (lint, types, 110 tests on workerd + local D1 incl. rate limiting, deletion,
+`npm run check` (lint, types, 115 tests on workerd + local D1 incl. rate limiting, deletion,
 retention, cron, finish reports, the diploma and the gift QR code), `npm run pdf:samples`, `npm run db:restore-drill`, and a manual run on
 `wrangler dev`. Not tested: anything on Cloudflare itself (real rate-limit counters, cron
 timing, custom domain, Time Travel, remote export).

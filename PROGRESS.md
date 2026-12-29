@@ -1,9 +1,9 @@
 # Soffloppet app: progress
 
-Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "results + diploma" done (2026-12-29). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
+Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "results + diploma" done (2026-12-29). Launch prep done 2026-12-29: ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
 
 ## Resume here (next session)
-- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (110 tests), and `npm run e2e` is green (49 browser tests, 3 skipped). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
+- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (115 tests), and `npm run e2e` is green (49 browser tests, 3 skipped). Launch prep is done; what's left is the owner's (Email Routing, D1 IDs, deploy). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
 - **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work. (On 2026-12-29 the owner chose the next stage without saying which tasks were done.)
 - **Local state:** the local D1 holds the seed only (1 open race + 32 historical, no registrations). Start the dev server with `cd app && npm run dev` (http://127.0.0.1:8787).
 - **Nothing is waiting on Claude.** Remaining stage 5 parts (several events per year, public results with consent, accounts) were offered on 2026-12-29; the owner picked only results + diploma. Other options: the archive page (after the archive decisions), the design choice, or fixes after staging.
@@ -64,6 +64,15 @@ Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "res
 - **"Delad förstaplats" for every finisher:** there are no rankings or public lists (FR-07), so the placing is a joke line on a private PDF only.
 - **No "undo finish" button.** The time can be corrected or cleared, but the status stays "I mål". It's simpler, and a mistaken finish harms nobody. Deleting the registration is still possible.
 - **Nothing public:** results appear only behind the private link and on the participant's own PDF. `publication_consent` stays unused.
+
+## Launch prep (2026-12-29, owner: "förbered för publicering")
+- **Owner's answers:** add Vårslöheten; contact address kontakt@soffloppet.se via Cloudflare Email Routing; www → apex; privacy text and retention, PDFs and QR code, and the diploma texts are all checked and approved.
+- **Vårslöheten 2027** (`seed/varsloheten-2027.sql`, 13–14 March 2027 as a default, open from seeding, same four classes). No code change: the home page already features the next race that hasn't ended, so it switches by itself after 31 December. The seed is in `db:seed:local`, the tests, the e2e server and DEPLOY.md. **Fixed a hidden date bug in the tests:** the home page test expected Mellandagsvilan and would have failed from 1 January; the home tests now set their own dates.
+- **`CONTACT_EMAIL = kontakt@soffloppet.se`** for staging and production. The zone has a null MX today, so the **owner must set up Email Routing** before production (steps in DEPLOY.md §0.2).
+- **www → apex:** the Worker answers any `www.` host with a permanent redirect to the same path on the bare domain (301 for GET/HEAD, 308 for other methods, so a post keeps its body). Production `routes` (still commented until cut-over) now list both hosts. Static files are served before the Worker, so `www.…/styles.css` is served directly, not redirected; that's harmless. Tested.
+- **Preflight (`npm run preflight -- staging|production`)**: reads `wrangler.jsonc` and stops (exit 1) on a placeholder D1 ID or, for production, a missing contact address. It also checks retention days, cron, invocation logs off, rate limiters, routes and uncommitted changes (warnings). Local only. Today it fails on exactly one thing per environment: the D1 IDs that only the owner can create.
+- **Rate limiter price:** still not stated in Cloudflare's docs (checked 2026-12-29); a community answer says it works on Free at no charge. A Workers Free account has no billing, so the risk is a refused deploy, not a bill (my inference, not Cloudflare's statement). Staging will show it.
+- **Cut-over runbook** updated: remove both hosts from the placeholder Worker, check the www redirect and *Always Use HTTPS*, HSTS later.
 
 ## Browser tests (Playwright, 2026-12-29, owner's request)
 - **What:** `@playwright/test` (dev dependency) runs real **Chromium and Firefox**, each at desktop size and at a **390×844 mobile viewport** (4 projects; Chromium mobile also emulates touch). **No WebKit:** it lacks system libraries on the owner's machine. Browsers were installed with `npx playwright install chromium firefox`, without root (`~/.cache/ms-playwright`). Never `install-deps` or sudo on this machine.
