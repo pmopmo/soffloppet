@@ -60,8 +60,8 @@
         {
           "binding": "DB",
           "database_name": "soffloppet-app-staging",
-          // OWNER: replace with the ID printed by `wrangler d1 create soffloppet-app-staging`.
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          // Created by the owner 2026-12-29 (region WEUR).
+          "database_id": "0a582f3a-53ff-4d40-bf12-74dd178834e1",
           "migrations_dir": "migrations"
         }
       ],
@@ -95,8 +95,8 @@
         {
           "binding": "DB",
           "database_name": "soffloppet-app-prod",
-          // OWNER: replace with the ID printed by `wrangler d1 create soffloppet-app-prod`.
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          // Created by the owner 2026-12-29 (region WEUR).
+          "database_id": "d4f17057-2f45-4dfc-9192-ff8e144316af",
           "migrations_dir": "migrations"
         }
       ],
