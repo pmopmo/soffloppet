@@ -3,7 +3,7 @@
 Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "results + diploma" done (2026-12-29). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
 
 ## Resume here (next session)
-- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (103 tests). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
+- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (110 tests). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
 - **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work. (On 2026-12-29 the owner chose the next stage without saying which tasks were done.)
 - **Local state:** the local D1 holds the seed only (1 open race + 32 historical, no registrations). Start the dev server with `cd app && npm run dev` (http://127.0.0.1:8787).
 - **Nothing is waiting on Claude.** Remaining stage 5 parts (several events per year, public results with consent, accounts) were offered on 2026-12-29; the owner picked only results + diploma. Other options: the archive page (after the archive decisions), the design choice, or fixes after staging.
@@ -64,6 +64,13 @@ Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "res
 - **"Delad förstaplats" for every finisher:** there are no rankings or public lists (FR-07), so the placing is a joke line on a private PDF only.
 - **No "undo finish" button.** The time can be corrected or cleared, but the status stays "I mål". It's simpler, and a mistaken finish harms nobody. Deleting the registration is still possible.
 - **Nothing public:** results appear only behind the private link and on the participant's own PDF. `publication_consent` stays unused.
+
+### Private link as QR code on the gift certificate (2026-12-29, owner's request)
+- **Why:** the gift recipient couldn't report a finish or get the diploma: only the giver had the private link. The gift certificate now carries the link as a **QR code** (105 pt, about 37 mm) with the full link in small text underneath, and the caption "Skanna koden för att rapportera målgång och hämta nummerlapp och diplom. Den som har koden kan se, ändra och radera anmälan." Only the gift certificate gets it; the start certificate, bib and diploma don't (a test checks this).
+- **Approved trade-off:** the paper is a key. Whoever holds it has the same rights as the giver (see, finish, delete). The confirmation page's gift line and the privacy page say so. No separate recipient link (more work; can come later).
+- **Own QR encoder, `src/pdf/qr.ts`** (byte mode, error correction M, versions 1–10, up to 213 characters). I first used the `qrcode-generator` library, but its mask selection cost ~1.6 ms per PDF warm and 14–19 ms on the first calls (main thread, measured in Node), over Workers Free's 10 ms. The own encoder takes ~0.6 ms warm and ~3–5 ms on the first calls. **The Worker still has no npm runtime dependencies.** The modules are drawn as vector rectangles in the PDF's text layer (no image).
+- **Verified:** an independent decoder (`jsqr`, dev dependency only) reads every version 1–10 at full and near-full capacity, and switches to the next version one byte later. The gift certificate fetched through the route has its rectangles rasterised and decoded to exactly the private link. `npm run pdf:samples` renders the samples with Ghostscript at 150 dpi and decodes them: production link (96 characters, version 6) and a long staging link (143 characters, version 8). On `wrangler dev`, the downloaded gift certificate decodes to the private link.
+- **Not verified:** scanning with a real phone camera from a printout (owner), and real CPU on Cloudflare (dashboard; locally measured as above).
 
 ### Fix found by the owner in a real browser (2026-12-29)
 - **Every form post from a real browser got 403** (registration, finish, deletion) since stage 2. Because our pages send `Referrer-Policy: no-referrer`, browsers send `Origin: null` on form posts, and the same-site check treated "null" as a foreign origin. Tests and curl smoke tests always sent a real Origin, so they missed it.

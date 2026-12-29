@@ -39,6 +39,9 @@ the commands are in `app/DEPLOY.md`.
 
 ## Decisions you may want to revisit (defaults are in place)
 
+- [ ] **QR code on the gift certificate (new 2026-12-29).** Print a gift certificate and scan
+      the QR code with your phone (iPhone camera and an Android phone if you can). It should open
+      the private page. Samples: `app/dist/pdf-samples/gavobevis*.png`. Check the caption text.
 - [ ] **Diploma and "Målgång" (new 2026-12-29).** Try it locally: register, report a finish
       on the private page, download the diploma (`app/dist/pdf-samples/diplom*.png` shows both
       versions). Check the jokes and the defaults: optional self-reported time; everyone gets a
