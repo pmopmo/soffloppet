@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import historicalSql from "../seed/historiska-lopp.sql?raw";
 import seedSql from "../seed/mellandagsvilan-2026.sql?raw";
+import springSql from "../seed/varsloheten-2027.sql?raw";
 
 /** Splits a simple SQL file (no ';' inside literals) into statements, dropping comments. */
 export function splitSql(sql: string): string[] {
@@ -15,7 +16,7 @@ export function splitSql(sql: string): string[] {
 
 /** Runs the real seed files, the same ones `npm run db:seed:local` uses. */
 export async function runSeed(): Promise<void> {
-  for (const file of [seedSql, historicalSql]) {
+  for (const file of [seedSql, springSql, historicalSql]) {
     await env.DB.batch(splitSql(file).map((s) => env.DB.prepare(s)));
   }
 }

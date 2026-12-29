@@ -10,6 +10,7 @@ PORT="${E2E_PORT:-8788}"
 rm -rf "$STATE"
 npx wrangler d1 migrations apply DB --local --persist-to "$STATE" >/dev/null
 npx wrangler d1 execute DB --local --persist-to "$STATE" --file seed/mellandagsvilan-2026.sql >/dev/null
+npx wrangler d1 execute DB --local --persist-to "$STATE" --file seed/varsloheten-2027.sql >/dev/null
 npx wrangler d1 execute DB --local --persist-to "$STATE" --file seed/historiska-lopp.sql >/dev/null
 # Keep the race open and running whatever today's date is, so the tests don't expire on 1 January.
 npx wrangler d1 execute DB --local --persist-to "$STATE" --command \

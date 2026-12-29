@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --ip 127.0.0.1 --port 8787",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:seed:local": "wrangler d1 execute DB --local --file seed/mellandagsvilan-2026.sql && wrangler d1 execute DB --local --file seed/historiska-lopp.sql",
+    "db:seed:local": "wrangler d1 execute DB --local --file seed/mellandagsvilan-2026.sql && wrangler d1 execute DB --local --file seed/varsloheten-2027.sql && wrangler d1 execute DB --local --file seed/historiska-lopp.sql",
     "db:reset:local": "rm -rf .wrangler/state/v3/d1 && npm run db:migrate:local && npm run db:seed:local",
     "types": "wrangler types --strict-vars=false",
     "typecheck": "wrangler types --strict-vars=false --check && tsc --noEmit && tsc --noEmit -p e2e",
@@ -21,7 +21,8 @@
     "db:restore-drill": "bash scripts/restore-drill.sh",
     "db:backup:local": "mkdir -p backups && wrangler d1 export DB --local --output backups/local-$(date -u +%Y%m%dT%H%M%SZ).sql",
     "e2e": "playwright test",
-    "e2e:install": "playwright install chromium firefox"
+    "e2e:install": "playwright install chromium firefox",
+    "preflight": "node scripts/preflight.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

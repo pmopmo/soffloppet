@@ -56,12 +56,12 @@ describe("D1 schema and seed (local D1)", () => {
       .bind(EVENT_ID)
       .first();
     expect(counts).toEqual({
-      races: 1,
+      races: 2,
       historical: 32,
       results: 32,
       images: 32,
       participants: 32,
-      classes: 4,
+      classes: 8,
       next_bib: 42,
     });
   });
@@ -78,11 +78,11 @@ describe("D1 schema and seed (local D1)", () => {
     await expect(insert("ok-slug", "live", "2027-03-01", "2027-03-02")).rejects.toThrow(/CHECK/);
     await expect(insert("ok-slug", "open", "2027-03-05", "2027-03-01")).rejects.toThrow(/CHECK/);
     await expect(insert("ok-slug", "open", "2027-3-1", "2027-03-02")).rejects.toThrow(/CHECK/);
-    await expect(insert("vårslöheten-2027", "draft", "2027-03-01", "2027-03-02")).rejects.toThrow(
+    await expect(insert("höstvilan-2027", "draft", "2027-03-01", "2027-03-02")).rejects.toThrow(
       /CHECK/,
     );
     await expect(
-      insert("varsloheten-2027", "draft", "2027-03-01", "2027-03-31"),
+      insert("hostvilan-2027", "draft", "2027-11-01", "2027-11-30"),
     ).resolves.toBeTruthy();
   });
 
