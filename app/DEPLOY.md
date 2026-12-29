@@ -150,7 +150,7 @@ money. Watch the dashboard metrics in launch week.
 
 ## What was tested locally
 
-`npm run check` (lint, types, 102 tests on workerd + local D1 incl. rate limiting, deletion,
+`npm run check` (lint, types, 103 tests on workerd + local D1 incl. rate limiting, deletion,
 retention, cron, finish reports and the diploma), `npm run pdf:samples`, `npm run db:restore-drill`, and a manual run on
 `wrangler dev`. Not tested: anything on Cloudflare itself (real rate-limit counters, cron
 timing, custom domain, Time Travel, remote export).

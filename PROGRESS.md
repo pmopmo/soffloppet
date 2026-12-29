@@ -3,7 +3,7 @@
 Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "results + diploma" done (2026-12-29). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
 
 ## Resume here (next session)
-- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (102 tests). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
+- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (103 tests). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
 - **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work. (On 2026-12-29 the owner chose the next stage without saying which tasks were done.)
 - **Local state:** the local D1 holds the seed only (1 open race + 32 historical, no registrations). Start the dev server with `cd app && npm run dev` (http://127.0.0.1:8787).
 - **Nothing is waiting on Claude.** Remaining stage 5 parts (several events per year, public results with consent, accounts) were offered on 2026-12-29; the owner picked only results + diploma. Other options: the archive page (after the archive decisions), the design choice, or fixes after staging.
@@ -64,6 +64,11 @@ Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "res
 - **"Delad förstaplats" for every finisher:** there are no rankings or public lists (FR-07), so the placing is a joke line on a private PDF only.
 - **No "undo finish" button.** The time can be corrected or cleared, but the status stays "I mål". It's simpler, and a mistaken finish harms nobody. Deleting the registration is still possible.
 - **Nothing public:** results appear only behind the private link and on the participant's own PDF. `publication_consent` stays unused.
+
+### Fix found by the owner in a real browser (2026-12-29)
+- **Every form post from a real browser got 403** (registration, finish, deletion) since stage 2. Because our pages send `Referrer-Policy: no-referrer`, browsers send `Origin: null` on form posts, and the same-site check treated "null" as a foreign origin. Tests and curl smoke tests always sent a real Origin, so they missed it.
+- **Fix (`isSameOriginPost`):** `Sec-Fetch-Site` decides when present (all current browsers send it, and the referrer policy doesn't affect it). Origin is only a fallback for old browsers, and "null" there counts as unknown, not foreign. A regression test sends the exact browser headers; smoke tests now do too.
+- **Lesson:** nothing had been tested in a real browser until now (Claude has none). Worth having the owner click through each new flow.
 
 ## Stage 4: hardening and launch prep
 ### What is built

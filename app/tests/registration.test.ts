@@ -193,6 +193,18 @@ describe("submitting a registration", () => {
     expect(count?.n).toBe(0);
   });
 
+  it("accepts a real browser's own form post (Origin: null under no-referrer)", async () => {
+    // What Chrome/Firefox/Safari send for our form: Referrer-Policy no-referrer makes the
+    // Origin header "null", while Sec-Fetch-Site still says same-origin.
+    const browser = { Origin: "null", "Sec-Fetch-Site": "same-origin" };
+    expect((await post(fields(await getFormToken()), browser)).status).toBe(303);
+    // Older browsers without Sec-Fetch-Site: "null" is not treated as a foreign origin.
+    expect((await post(fields(await getFormToken()), { Origin: "null" })).status).toBe(303);
+    // Sec-Fetch-Site decides when present, whatever Origin says.
+    const sameSite = { Origin: ORIGIN, "Sec-Fetch-Site": "same-site" };
+    expect((await post(fields(await getFormToken()), sameSite)).status).toBe(403);
+  });
+
   it("refuses cross-site posts, wrong content types and oversized bodies", async () => {
     const token = await getFormToken();
     expect((await post(fields(token), { Origin: "https://evil.example" })).status).toBe(403);

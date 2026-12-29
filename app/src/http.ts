@@ -64,12 +64,16 @@ export function redirect(location: string): Response {
 /**
  * Rejects cross-site form posts. There are no cookies, so this isn't CSRF protection of a
  * session; it stops other sites from creating registrations through a visitor's browser.
+ *
+ * Sec-Fetch-Site decides when present (all current browsers send it). The Origin header is
+ * only a fallback: because our pages use `Referrer-Policy: no-referrer`, browsers send
+ * `Origin: null` on our own form posts, so "null" can't count as a foreign origin.
  */
 export function isSameOriginPost(request: Request): boolean {
   const site = request.headers.get("Sec-Fetch-Site");
-  if (site && site !== "same-origin" && site !== "none") return false;
+  if (site) return site === "same-origin" || site === "none";
   const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) return false;
+  if (origin && origin !== "null" && origin !== new URL(request.url).origin) return false;
   return true;
 }
 
