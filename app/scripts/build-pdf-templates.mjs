@@ -154,6 +154,10 @@ const slot = (font, size, minSize, x, y, align, maxWidth, lines = 1, color = NAV
   color,
 });
 
+// The gift certificate's QR code: 105 pt square, left of the caption, below the race date.
+// Plain white around it is the quiet zone (≥ 4 modules for any link length we produce).
+const GIFT_QR = { x: MARGIN, y: 218, size: 105, color: NAVY };
+
 // ---------------------------------------------------------------- designs
 const DESIGNS = {
   startbevis: {
@@ -278,14 +282,30 @@ const DESIGNS = {
         borderWidth: 2,
       });
       label(page, fonts, "Startnummer", 359, 377);
+      // The QR code (private link) is drawn at runtime in the qr box; this is its caption.
+      const tx = MARGIN + GIFT_QR.size + 18;
+      label(page, fonts, "Din anmälan", tx, 310);
+      for (const [i, line] of [
+        "Skanna koden för att rapportera",
+        "målgång och hämta nummerlapp",
+        "och diplom.",
+      ].entries()) {
+        drawText(page, fonts, line, { x: tx, y: 294 - i * 13, size: 9.5 });
+      }
+      for (const [i, line] of [
+        "Den som har koden kan se, ändra",
+        "och radera anmälan.",
+      ].entries()) {
+        drawText(page, fonts, line, { x: tx, y: 246 - i * 11, size: 8, color: GREY });
+      }
       drawText(page, fonts, "Mottagaren förbinder sig att vila enligt gällande reglemente.", {
         x: MARGIN,
-        y: 200,
+        y: 177,
         size: 11,
       });
       drawText(page, fonts, "Gåvan kan inte bytas mot fysisk aktivitet.", {
         x: MARGIN,
-        y: 185,
+        y: 162,
         size: 11,
       });
       signature(page, fonts, MARGIN, 120);
@@ -298,7 +318,10 @@ const DESIGNS = {
       event: slot("bold", 16, 10, MARGIN, 362, "left", 280),
       date: slot("regular", 12, 8, MARGIN, 344, "left", 280),
       bib: slot("bold", 72, 30, 445, 290, "center", 175),
+      // The private link as text under the QR code, for anyone who can't scan.
+      link: slot("regular", 6.5, 4.5, MARGIN, 200, "left", 495, 1, GREY),
     },
+    qr: GIFT_QR,
   },
   diplom: {
     pageSize: A4,
@@ -419,6 +442,7 @@ async function buildTemplate(design) {
     infoRef,
     fontResources,
     slots: design.slots,
+    ...(design.qr ? { qr: design.qr } : {}),
     filename: design.filename,
   };
 }

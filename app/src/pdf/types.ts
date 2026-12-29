@@ -25,6 +25,15 @@ export interface Slot {
   color: [number, number, number];
 }
 
+/** A square area where the runtime draws a QR code (quiet zone must be left free around it). */
+export interface QrBox {
+  x: number;
+  /** Bottom edge, in PDF coordinates. */
+  y: number;
+  size: number;
+  color: [number, number, number];
+}
+
 export interface PdfTemplate {
   /** The template PDF (design + embedded fonts), base64. */
   base64: string;
@@ -38,5 +47,7 @@ export interface PdfTemplate {
   infoRef: string | null;
   fontResources: Record<FontKey, string>;
   slots: Record<string, Slot>;
+  /** Present when the design has a QR code; drawn from the `qr` value. */
+  qr?: QrBox;
   filename: string;
 }

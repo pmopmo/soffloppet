@@ -54,6 +54,9 @@ export async function pdfDownload(
     classStyle: `${reg.raceClassLabel} · ${style}`,
     greeting: reg.greeting,
     ...diplomaText(finished, reg.result?.durationSeconds ?? null),
+    // Only the gift certificate carries the private link (as QR code and text), so the
+    // recipient can report their finish and fetch their own prints.
+    ...(template === "gavobevis" ? giftLink(request, reg.publicId, token) : {}),
   });
   // The file name carries no personal data, only the bib number.
   return pdfResponse(bytes, `${file}-${reg.bibNumber}.pdf`);
@@ -69,4 +72,9 @@ function diplomaText(finished: boolean, durationSeconds: number | null) {
     time: durationSeconds === null ? "Ingen tid angiven" : formatDuration(durationSeconds),
     placing: "Delad förstaplats",
   };
+}
+
+function giftLink(request: Request, publicId: string, token: string) {
+  const link = `${new URL(request.url).origin}/anmalan/${publicId}?token=${token}`;
+  return { qr: link, link };
 }

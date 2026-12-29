@@ -7,8 +7,9 @@
 //   2. a new version of the page object whose /Contents also lists that stream
 // plus an xref section and a trailer with /Prev pointing at the template's xref.
 
+import { qrMatrix } from "./qr";
 import { FONTS, SUPPORTED_CHARS, TEMPLATES, type TemplateName } from "./templates.generated";
-import type { FontKey, PdfTemplate, Slot } from "./types";
+import type { FontKey, PdfTemplate, QrBox, Slot } from "./types";
 
 export type { TemplateName };
 export { SUPPORTED_CHARS };
@@ -113,7 +114,32 @@ function textLayer(
     });
   }
   ops.push("Q");
+  const qrText = values.qr?.trim();
+  if (template.qr && qrText) ops.push(qrOps(template.qr, qrText));
   return ops.join("\n");
+}
+
+/** The QR code as filled rectangles, one per horizontal run of dark modules. */
+export function qrOps(box: QrBox, text: string): string {
+  const matrix = qrMatrix(text);
+  const m = box.size / matrix.length;
+  // Edges are rounded once and sizes taken as differences, so neighbours meet exactly.
+  const xEdge = (k: number) => Math.round((box.x + k * m) * 100) / 100;
+  const yEdge = (k: number) => Math.round((box.y + box.size - k * m) * 100) / 100;
+  const [r, g, b] = box.color;
+  const rects: string[] = [];
+  matrix.forEach((row, i) => {
+    for (let j = 0; j < row.length; j++) {
+      if (!row[j]) continue;
+      let end = j;
+      while (row[end + 1]) end++;
+      const x = xEdge(j);
+      const y = yEdge(i + 1);
+      rects.push(`${num(x)} ${num(y)} ${num(xEdge(end + 1) - x)} ${num(yEdge(i) - y)} re`);
+      j = end;
+    }
+  });
+  return `q ${num(r)} ${num(g)} ${num(b)} rg\n${rects.join("\n")}\nf Q`;
 }
 
 /** Renders a template with the given slot values. Unknown keys are ignored, empty slots skipped. */

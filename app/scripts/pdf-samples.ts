@@ -3,7 +3,8 @@
 // tools are installed, and measures CPU per PDF. Not part of CI.
 // Usage: npm run pdf:samples
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import jsQR from "jsqr";
 import { renderPdf, type TemplateName } from "../src/pdf/render";
 
 const out = new URL("../dist/pdf-samples/", import.meta.url).pathname;
@@ -16,6 +17,12 @@ const base = {
   style: "Klassisk stil",
   classStyle: "Soffelit · Klassisk stil",
 };
+// A private link of real length: 16-character public ID, 43-character token.
+const giftLink = (origin: string) => {
+  const link = `${origin}/anmalan/Ab3dE6gH9jK2mN5p?token=${"x7Yq-Z_".repeat(6)}k`;
+  return { qr: link, link };
+};
+
 const samples: [string, TemplateName, Record<string, string>][] = [
   ["startbevis", "startbevis", { ...base, name: "Åsa Öberg", bib: "7" }],
   [
@@ -43,9 +50,24 @@ const samples: [string, TemplateName, Record<string, string>][] = [
   [
     "gavobevis",
     "gavobevis",
-    { ...base, name: "Erik Ärlig", bib: "42", greeting: "God jul, Erik! Vila gott. Från Anna" },
+    {
+      ...base,
+      name: "Erik Ärlig",
+      bib: "42",
+      greeting: "God jul, Erik! Vila gott. Från Anna",
+      ...giftLink("https://soffloppet.se"),
+    },
   ],
-  ["gavobevis-utan-halsning", "gavobevis", { ...base, name: "Łucja Šťastná", bib: "43" }],
+  [
+    "gavobevis-utan-halsning-staging",
+    "gavobevis",
+    {
+      ...base,
+      name: "Łucja Šťastná",
+      bib: "43",
+      ...giftLink("https://soffloppet-app-staging.ett-langre-underdomannamn.workers.dev"),
+    },
+  ],
   [
     "diplom",
     "diplom",
@@ -115,21 +137,67 @@ for (const [file, template, values] of samples) {
       path,
     ]);
   }
+  if (gs && values.qr) report += ` · ${decodeQrFromRender(path, values.qr)}`;
   console.log(report);
 }
 
-// CPU per PDF (Node runs the same V8 engine as Workers).
-const times: number[] = [];
-for (let i = 0; i < 200; i++) {
-  const t = process.cpuUsage();
-  renderPdf("startbevis", { ...base, name: `Deltagare ${i}`, bib: String(i) });
-  const d = process.cpuUsage(t);
-  times.push((d.user + d.system) / 1000);
+/**
+ * Renders the page at a phone-camera-like resolution (150 dpi) and decodes the QR code from
+ * the pixels, as a scanner would. Proves the printed code leads to exactly the private link.
+ */
+function decodeQrFromRender(pdfPath: string, expected: string): string {
+  const pgm = `${pdfPath}.pgm`;
+  execFileSync("gs", [
+    "-q",
+    "-dSAFER",
+    "-dBATCH",
+    "-dNOPAUSE",
+    "-sDEVICE=pgmraw",
+    `-r${process.env.QR_DPI ?? "150"}`,
+    `-sOutputFile=${pgm}`,
+    pdfPath,
+  ]);
+  const buf = readFileSync(pgm);
+  // Binary PGM: "P5", width, height, max, separated by whitespace or "#" comment lines,
+  // then one byte per pixel.
+  const head = buf.subarray(0, 200).toString("latin1");
+  const header = /^P5(?:\s+(?:#[^\n]*)?)*?(\d+)\s+(\d+)\s+(\d+)\s/.exec(head);
+  if (!header) return "QR: unreadable render";
+  const w = Number(header[1]);
+  const h = Number(header[2]);
+  const gray = buf.subarray(header[0].length);
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const v = gray[i] ?? 255;
+    rgba.set([v, v, v, 255], i * 4);
+  }
+  const found = jsQR(rgba, w, h);
+  if (!found) return "QR NOT FOUND";
+  return found.data === expected
+    ? `QR ok (version ${found.version}, ${expected.length} chars)`
+    : `QR WRONG: ${found.data}`;
 }
-times.sort((a, b) => a - b);
-console.log(
-  `CPU per startbevis: first ${times.at(-1)?.toFixed(2)} ms (max), median ${times[100]?.toFixed(3)} ms`,
-);
+
+// CPU per PDF (Node runs the same V8 engine as Workers). The gift certificate also encodes
+// and draws the QR code, so it is the most expensive one.
+for (const template of ["startbevis", "gavobevis"] as const) {
+  const times: number[] = [];
+  for (let i = 0; i < 200; i++) {
+    const t = process.cpuUsage();
+    renderPdf(template, {
+      ...base,
+      name: `Deltagare ${i}`,
+      bib: String(i),
+      ...giftLink(`https://soffloppet.se/${i}`),
+    });
+    const d = process.cpuUsage(t);
+    times.push((d.user + d.system) / 1000);
+  }
+  times.sort((a, b) => a - b);
+  console.log(
+    `CPU per ${template}: first ${times.at(-1)?.toFixed(2)} ms (max), median ${times[100]?.toFixed(3)} ms`,
+  );
+}
 console.log(
   `Samples in ${out}${poppler ? "" : " (install poppler-utils to validate)"}${gs ? "" : " (install ghostscript for PNG previews)"}`,
 );

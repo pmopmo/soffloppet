@@ -84,6 +84,8 @@ per-request text layer (no PDF library at runtime):
   `src/pdf/templates.generated.ts`. Deterministic; CI fails if it is out of date. Run it after
   changing a design or the fonts.
 - `src/pdf/render.ts`: appends name, bib, event etc. as a PDF incremental update.
+- `src/pdf/qr.ts`: a small QR encoder (byte mode, level M, versions 1–10) for the private link
+  on the gift certificate, drawn as vector rectangles. Tests decode it with `jsqr` (dev only).
 - `npm run pdf:samples`: writes sample PDFs to `dist/pdf-samples/`, validates them with
   poppler and renders PNG previews with Ghostscript if installed, and measures CPU per PDF.
 

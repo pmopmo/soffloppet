@@ -20,7 +20,7 @@ export function privacyPage(env: Env): Response {
 <p>För att kunna visa din anmälan och skapa startbevis, nummerlapp, gåvobevis och diplom. Uppgifterna används inte till något annat, säljs inte och visas aldrig i någon offentlig lista.</p>
 
 <h2>Den privata länken</h2>
-<p>Efter anmälan får du en privat länk. Den är enda sättet att se anmälan igen. Vi sparar bara ett kontrollvärde av länkens hemliga del, inte själva länken, och vi kan därför inte skicka den till dig igen. Den som har länken kan se anmälan, rapportera målgång och radera anmälan, så dela den bara med den du vill.</p>
+<p>Efter anmälan får du en privat länk. Den är enda sättet att se anmälan igen. Vi sparar bara ett kontrollvärde av länkens hemliga del, inte själva länken, och vi kan därför inte skicka den till dig igen. Den som har länken kan se anmälan, rapportera målgång och radera anmälan, så dela den bara med den du vill. Gåvobeviset innehåller länken som QR-kod, så att den du ger startplatsen till kommer åt sin anmälan.</p>
 
 <h2>Hur länge?</h2>
 <p>Anmälningar raderas automatiskt ${days} dagar efter att loppet har avslutats. Raderade uppgifter finns kvar i databasens återställningshistorik i högst 7 dagar och försvinner sedan helt.</p>

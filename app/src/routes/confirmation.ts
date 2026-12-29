@@ -120,7 +120,7 @@ ${finishSection(reg, token, phase, options.finish)}
   <ul class="downloads">
     <li><a class="button" href="${pdf("startbevis")}">Startbevis (PDF, A4)</a></li>
     <li><a class="button" href="${pdf("nummerlapp")}">Nummerlapp (PDF, A5)</a></li>
-    <li><a class="button button--secondary" href="${pdf("gavobevis")}">Gåvobevis (PDF, A4)</a> <span class="hint">Om du ger bort startplatsen${reg.greeting ? ", med din hälsning" : ""}.</span></li>
+    <li><a class="button button--secondary" href="${pdf("gavobevis")}">Gåvobevis (PDF, A4)</a> <span class="hint">Om du ger bort startplatsen${reg.greeting ? ", med din hälsning" : ""}. Gåvobeviset har en QR-kod med den privata länken, så att mottagaren själv kan rapportera målgång och hämta nummerlapp och diplom. Den som har gåvobeviset kan alltså också se, ändra och radera anmälan.</span></li>
     ${
       diplomaAvailable(finished, phase)
         ? html`<li><a class="button" href="${pdf("diplom")}">Diplom (PDF, A4)</a>${finished ? "" : html` <span class="hint">Loppet är slut, men du ligger kvar. Diplomet intygar det.</span>`}</li>`

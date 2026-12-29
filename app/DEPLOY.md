@@ -117,6 +117,7 @@ report nothing to apply. CI runs the drill on every push.
 - [ ] Download start certificate, bib and gift certificate: open and print one (A4/A5, black and white).
 - [ ] Report a finish with a time on the private page: status "I mål", the diploma downloads
       and shows the time. (Only possible while the race is on or afterwards.)
+- [ ] Print the gift certificate and scan its QR code with a phone: it opens the private page.
 - [ ] Two registrations from two devices at the same time get different bib numbers.
 - [ ] Delete a test registration through its link: the link and PDFs stop working.
 - [ ] `/integritet` shows your contact address.
@@ -150,7 +151,7 @@ money. Watch the dashboard metrics in launch week.
 
 ## What was tested locally
 
-`npm run check` (lint, types, 103 tests on workerd + local D1 incl. rate limiting, deletion,
-retention, cron, finish reports and the diploma), `npm run pdf:samples`, `npm run db:restore-drill`, and a manual run on
+`npm run check` (lint, types, 110 tests on workerd + local D1 incl. rate limiting, deletion,
+retention, cron, finish reports, the diploma and the gift QR code), `npm run pdf:samples`, `npm run db:restore-drill`, and a manual run on
 `wrangler dev`. Not tested: anything on Cloudflare itself (real rate-limit counters, cron
 timing, custom domain, Time Travel, remote export).
