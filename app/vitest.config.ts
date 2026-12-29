@@ -16,6 +16,8 @@ export default defineConfig({
     })),
   ],
   test: {
+    // Only the workerd tests; e2e/ is Playwright's (npm run e2e).
+    include: ["tests/**/*.test.ts"],
     setupFiles: ["./tests/setup.ts"],
   },
 });

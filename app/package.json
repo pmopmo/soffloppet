@@ -9,7 +9,7 @@
     "db:seed:local": "wrangler d1 execute DB --local --file seed/mellandagsvilan-2026.sql && wrangler d1 execute DB --local --file seed/historiska-lopp.sql",
     "db:reset:local": "rm -rf .wrangler/state/v3/d1 && npm run db:migrate:local && npm run db:seed:local",
     "types": "wrangler types --strict-vars=false",
-    "typecheck": "wrangler types --strict-vars=false --check && tsc --noEmit",
+    "typecheck": "wrangler types --strict-vars=false --check && tsc --noEmit && tsc --noEmit -p e2e",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
@@ -19,12 +19,15 @@
     "pdf:templates": "node scripts/build-pdf-templates.mjs",
     "pdf:samples": "esbuild scripts/pdf-samples.ts --bundle --platform=node --format=esm --outfile=dist/pdf-samples.mjs --log-level=warning && node dist/pdf-samples.mjs",
     "db:restore-drill": "bash scripts/restore-drill.sh",
-    "db:backup:local": "mkdir -p backups && wrangler d1 export DB --local --output backups/local-$(date -u +%Y%m%dT%H%M%SZ).sql"
+    "db:backup:local": "mkdir -p backups && wrangler d1 export DB --local --output backups/local-$(date -u +%Y%m%dT%H%M%SZ).sql",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install chromium firefox"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@cloudflare/vitest-plugin": "1.12.1",
     "@pdf-lib/fontkit": "1.1.1",
+    "@playwright/test": "1.66.1",
     "esbuild": "0.28.2",
     "jsqr": "1.4.0",
     "pdf-lib": "1.17.1",

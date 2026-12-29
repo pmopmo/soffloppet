@@ -1,4 +1,4 @@
-# CI for the Soffloppet app (app/). Lint, type check, tests (workerd + local D1) and build.
+# CI for the Soffloppet app (app/). Lint, type check, tests (workerd + local D1), build, browser tests.
 # Never deploys and needs no secrets. Also works on Forgejo/Codeberg Actions with minor changes.
 name: CI
 
@@ -47,3 +47,37 @@ jobs:
         run: npm run db:migrate:local && npm run db:seed:local
       - name: Backup and restore drill (export, restore into empty D1, compare)
         run: npm run db:restore-drill
+
+  # Browser tests (Playwright, chromium + firefox, desktop + 390×844 mobile) against a local
+  # wrangler dev server with its own throwaway D1. Screenshots and traces are uploaded.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      # --with-deps installs the browsers' system libraries on the CI runner (apt). Never run
+      # this on the owner's machine: there the browsers work without it (npm run e2e:install).
+      - name: Install browsers (chromium, firefox; no webkit)
+        run: npx playwright install --with-deps chromium firefox
+      - name: Browser tests
+        run: npm run e2e
+      - name: Upload screenshots, traces and report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            app/test-results/
+            app/playwright-report/
+          retention-days: 7

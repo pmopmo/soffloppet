@@ -6,7 +6,9 @@
       "!worker-configuration.d.ts",
       "!dist",
       "!.wrangler",
-      "!src/pdf/templates.generated.ts"
+      "!src/pdf/templates.generated.ts",
+      "!test-results",
+      "!playwright-report"
     ]
   },
   "formatter": {

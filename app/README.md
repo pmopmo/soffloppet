@@ -32,6 +32,11 @@ Deploying, staging/production, backups and the launch checklist: **[DEPLOY.md](D
 | `npm run build`     | Bundles the Worker with esbuild into `dist/` (a local check; Wrangler bundles again at deploy)  |
 | `npm run check`     | All of the above                                                                                |
 
+**Browser tests:** `npm run e2e:install` once (Playwright's chromium + firefox; no root, no
+webkit), then `npm run e2e`. They start their own `wrangler dev` on 127.0.0.1:8788 with a
+throwaway D1 (`scripts/e2e-server.sh`) and test desktop and a 390×844 mobile viewport.
+Screenshots and traces go to `test-results/` (gitignored). They're not part of `npm run check`.
+
 Also: `npm run db:restore-drill` (backup and restore test against local D1, run in CI),
 `npm run db:backup:local` (SQL dump to `backups/`, git-ignored), `npm run pdf:samples`.
 
