@@ -1,6 +1,6 @@
 import { purgeExpiredRegistrations } from "./db/registrations";
 import { swedishToday } from "./domain/dates";
-import { textResponse } from "./http";
+import { SECURITY_HEADERS, textResponse } from "./http";
 import { allowRequest, type LimiterName, tooManyRequests } from "./ratelimit";
 import { confirmationPage } from "./routes/confirmation";
 import { deleteRegistrationRoute } from "./routes/delete";
@@ -86,9 +86,25 @@ const routes: Route[] = [
   },
 ];
 
+/**
+ * Permanent redirect from the www host to the bare domain. GET/HEAD get 301; anything else
+ * 308, so a form post keeps its method and body. Static files are served before the Worker,
+ * so only Worker routes redirect; that's harmless (same files on both hosts).
+ */
+function redirectToApex(request: Request, url: URL): Response {
+  url.hostname = url.hostname.slice(4);
+  const status = request.method === "GET" || request.method === "HEAD" ? 301 : 308;
+  const res = new Response(null, { status, headers: SECURITY_HEADERS });
+  res.headers.set("Location", url.toString());
+  res.headers.set("Cache-Control", "public, max-age=3600");
+  return res;
+}
+
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
+    // www.soffloppet.se → soffloppet.se, same path and query (one canonical address).
+    if (url.hostname.startsWith("www.")) return redirectToApex(request, url);
     try {
       const allowed = new Set<string>();
       for (const route of routes) {
