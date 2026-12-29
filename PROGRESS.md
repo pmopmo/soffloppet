@@ -3,6 +3,8 @@
 Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "results + diploma" done (2026-12-29). Launch prep done 2026-12-29: ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
 
 ## Resume here (next session)
+- **Inbox: handled up to #0002** (2026-12-29: switch to the GitHub PR workflow; commit the owner's new `.claude/settings.json`).
+- **GitHub (2026-12-29):** the repo is on GitHub (public, `pmopmo/soffloppet`). All changes now go through a branch + PR; the owner merges. See CLAUDE.md "Hard rules".
 - **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (115 tests), and `npm run e2e` is green (49 browser tests, 3 skipped). Launch prep is done; what's left is the owner's (Email Routing, D1 IDs, deploy). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
 - **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work. (On 2026-12-29 the owner chose the next stage without saying which tasks were done.)
 - **Local state:** the local D1 holds the seed only (1 open race + 32 historical, no registrations). Start the dev server with `cd app && npm run dev` (http://127.0.0.1:8787).
@@ -297,4 +299,4 @@ Before launch, in short:
 - Open the PDFs (now including the diploma) in your viewers and do a test print.
 - Read the diploma and "Målgång" texts (tone check).
 - Archive page (not built): decide on arkiv-027's licence and the real/private people and images listed under risks.
-- Add a git remote and push when you want CI to run. No CI secrets are needed (CI doesn't deploy).
+- ~~Add a git remote and push~~ Done by the owner (2026-12-29): GitHub, public, protected `main`. No CI secrets are needed (CI doesn't deploy).

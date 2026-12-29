@@ -39,8 +39,9 @@ missing. *DEPLOY.md §1.*
 
 ## Git and CI
 
-- [ ] Add a git remote (GitHub, as approved) and push when you want CI to run. No CI secrets
-      are needed: CI only checks, it never deploys.
+- [x] Git remote added (GitHub, public, protected `main`) and pushed (2026-12-29). No CI
+      secrets are needed: CI only checks, it never deploys.
+- [ ] Review and merge Claude's pull requests (Claude never merges).
 
 ## Decisions you may want to revisit (defaults are in place)
 
