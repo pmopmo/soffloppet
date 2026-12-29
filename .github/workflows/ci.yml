@@ -6,8 +6,9 @@ on:
   push:
     branches: [main]
     paths: ["app/**", ".github/workflows/ci.yml"]
+  # No paths filter on PRs: "check" and "e2e" are required checks on main, and a filtered-out
+  # PR (e.g. docs only) would never get them and could not be merged.
   pull_request:
-    paths: ["app/**", ".github/workflows/ci.yml"]
 
 permissions:
   contents: read
