@@ -46,6 +46,32 @@ const samples: [string, TemplateName, Record<string, string>][] = [
     { ...base, name: "Erik Ärlig", bib: "42", greeting: "God jul, Erik! Vila gott. Från Anna" },
   ],
   ["gavobevis-utan-halsning", "gavobevis", { ...base, name: "Łucja Šťastná", bib: "43" }],
+  [
+    "diplom",
+    "diplom",
+    {
+      ...base,
+      name: "Åsa Öberg",
+      bib: "7",
+      statement: "har fullföljt",
+      time: "3 tim 15 min",
+      placing: "Delad förstaplats",
+    },
+  ],
+  [
+    "diplom-pagaende-langt-namn",
+    "diplom",
+    {
+      ...base,
+      name: "Anna-Karin Ödmark-Åkerström von Würtemberg Ljungqvist Ek",
+      bib: "12345",
+      raceClass: "Sofflocket Extreme",
+      style: "Bestäms på tävlingsdagen",
+      statement: "befinner sig fortfarande i",
+      time: "Pågående",
+      placing: "Ej fastställd",
+    },
+  ],
 ];
 
 const has = (tool: string) => {

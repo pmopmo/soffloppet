@@ -48,6 +48,7 @@ describe("PDF rendering (template + incremental text layer)", () => {
     ["startbevis", A4],
     ["nummerlapp", A5_LANDSCAPE],
     ["gavobevis", A4],
+    ["diplom", A4],
   ];
 
   for (const [name, size] of cases) {

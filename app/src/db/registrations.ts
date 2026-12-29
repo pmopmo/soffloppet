@@ -2,6 +2,8 @@ import type { Style, ValidRegistration } from "../domain/registration";
 import { generateId, generatePublicId, sha256Hex } from "../domain/tokens";
 
 export interface RegistrationView {
+  id: string;
+  participantId: string;
   publicId: string;
   accessTokenHash: string;
   bibNumber: number;
@@ -15,9 +17,13 @@ export interface RegistrationView {
   eventStartsOn: string;
   eventEndsOn: string;
   eventDateLabel: string | null;
+  /** null until the participant reports a finish (shown as "Pågående"). */
+  result: { status: "ongoing" | "finished"; durationSeconds: number | null } | null;
 }
 
 interface RegistrationViewRow {
+  id: string;
+  participant_id: string;
   public_id: string;
   access_token_hash: string;
   bib_number: number;
@@ -31,19 +37,25 @@ interface RegistrationViewRow {
   starts_on: string;
   ends_on: string;
   date_label: string | null;
+  result_status: "ongoing" | "finished" | null;
+  duration_seconds: number | null;
 }
 
 const VIEW_SELECT = `
-  SELECT r.public_id, r.access_token_hash, r.bib_number, r.style, r.gift_recipient_name,
+  SELECT r.id, r.participant_id, r.public_id, r.access_token_hash, r.bib_number, r.style, r.gift_recipient_name,
          r.created_at, p.display_name, rc.label AS race_class_label,
-         e.title AS event_title, e.slug AS event_slug, e.starts_on, e.ends_on, e.date_label
+         e.title AS event_title, e.slug AS event_slug, e.starts_on, e.ends_on, e.date_label,
+         s.status AS result_status, s.duration_seconds
   FROM registrations r
   JOIN participants p ON p.id = r.participant_id
   JOIN race_classes rc ON rc.id = r.race_class_id
-  JOIN events e ON e.id = r.event_id`;
+  JOIN events e ON e.id = r.event_id
+  LEFT JOIN results s ON s.registration_id = r.id`;
 
 function toView(row: RegistrationViewRow): RegistrationView {
   return {
+    id: row.id,
+    participantId: row.participant_id,
     publicId: row.public_id,
     accessTokenHash: row.access_token_hash,
     bibNumber: row.bib_number,
@@ -57,6 +69,9 @@ function toView(row: RegistrationViewRow): RegistrationView {
     eventStartsOn: row.starts_on,
     eventEndsOn: row.ends_on,
     eventDateLabel: row.date_label,
+    result: row.result_status
+      ? { status: row.result_status, durationSeconds: row.duration_seconds }
+      : null,
   };
 }
 

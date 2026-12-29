@@ -1,4 +1,4 @@
-// Builds the PDF templates (startbevis A4, nummerlapp A5, gåvobevis A4) at BUILD time and writes
+// Builds the PDF templates (startbevis A4, nummerlapp A5, gåvobevis A4, diplom A4) at BUILD time and writes
 // src/pdf/templates.generated.ts. Each template holds the whole static design and the embedded
 // Latin subset of Inter (OFL). At runtime, src/pdf/render.ts appends only the personal text as
 // an incremental update: no PDF library and no font parsing per request (stage 3, option C).
@@ -298,6 +298,63 @@ const DESIGNS = {
       event: slot("bold", 16, 10, MARGIN, 362, "left", 280),
       date: slot("regular", 12, 8, MARGIN, 344, "left", 280),
       bib: slot("bold", 72, 30, 445, 290, "center", 175),
+    },
+  },
+  diplom: {
+    pageSize: A4,
+    filename: "diplom",
+    title: "Diplom – Soffloppet",
+    draw(page, fonts) {
+      const [w] = A4;
+      header(page, fonts, A4, "OFFICIELLT DIPLOM");
+      drawText(page, fonts, "DIPLOM", { x: MARGIN, y: 655, size: 44, font: "bold" });
+      label(page, fonts, "Härmed intygas att", MARGIN, 590);
+      // Result facts: three columns, two rows. Values come from the runtime slots, except
+      // distance, which is always the same.
+      const cols = [MARGIN, 230, 410];
+      page.drawLine({
+        start: { x: MARGIN, y: 380 },
+        end: { x: w - MARGIN, y: 380 },
+        thickness: 0.5,
+        color: c(LIGHT),
+      });
+      label(page, fonts, "Klass", cols[0], 355);
+      label(page, fonts, "Stil", cols[1], 355);
+      label(page, fonts, "Startnummer", cols[2], 355);
+      label(page, fonts, "Sluttid", cols[0], 300);
+      label(page, fonts, "Placering", cols[1], 300);
+      label(page, fonts, "Distans", cols[2], 300);
+      drawText(page, fonts, "0 meter", { x: cols[2], y: 282, size: 14, font: "bold" });
+      page.drawLine({
+        start: { x: MARGIN, y: 260 },
+        end: { x: w - MARGIN, y: 260 },
+        thickness: 0.5,
+        color: c(LIGHT),
+      });
+      drawText(page, fonts, "Resultatet är självrapporterat och har inte kontrollerats av", {
+        x: MARGIN,
+        y: 200,
+        size: 11,
+      });
+      drawText(page, fonts, "tävlingsledningen. Det orkar ingen.", {
+        x: MARGIN,
+        y: 185,
+        size: 11,
+      });
+      signature(page, fonts, MARGIN, 120);
+      stamp(page, fonts, w - MARGIN - 50, 135);
+      fictionFooter(page, fonts, A4);
+    },
+    slots: {
+      name: slot("bold", 40, 22, MARGIN, 545, "left", 495, 2),
+      statement: slot("regular", 15, 10, MARGIN, 462, "left", 495),
+      event: slot("bold", 24, 12, MARGIN, 432, "left", 495),
+      date: slot("regular", 13, 9, MARGIN, 412, "left", 495),
+      raceClass: slot("bold", 14, 9, MARGIN, 337, "left", 165),
+      style: slot("bold", 14, 9, 230, 337, "left", 165),
+      bib: slot("bold", 14, 9, 410, 337, "left", 135),
+      time: slot("bold", 14, 9, MARGIN, 282, "left", 165),
+      placing: slot("bold", 14, 9, 230, 282, "left", 165),
     },
   },
 };

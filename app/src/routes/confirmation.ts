@@ -1,18 +1,94 @@
-import { formatSwedishDateRange } from "../domain/dates";
+import type { RegistrationView } from "../db/registrations";
+import { formatSwedishDate, formatSwedishDateRange } from "../domain/dates";
+import {
+  canReportFinish,
+  diplomaAvailable,
+  durationToInput,
+  type FinishInput,
+  formatDuration,
+  HOURS_MAX,
+  type RacePhase,
+  racePhase,
+} from "../domain/results";
 import { htmlResponse, markPrivate } from "../http";
-import { html } from "../views/html";
+import { html, type SafeHtml } from "../views/html";
 import { page } from "../views/layout";
 import { authorize, notFoundPrivate, styleLabel } from "./access";
+
+/** A finish form that failed validation, shown again with the visitor's input. */
+export interface FinishFormState {
+  values: FinishInput;
+  error: string;
+}
 
 export async function confirmationPage(request: Request, env: Env, publicId: string) {
   const access = await authorize(request, env, publicId);
   if (!access) return notFoundPrivate();
-  const { reg, token } = access;
+  return renderConfirmation(new URL(request.url).origin, access.reg, access.token);
+}
 
+function finishSection(
+  reg: RegistrationView,
+  token: string,
+  phase: RacePhase,
+  state?: FinishFormState,
+): SafeHtml {
   const base = `/anmalan/${reg.publicId}`;
-  const privateLink = `${new URL(request.url).origin}${base}?token=${token}`;
+  if (!canReportFinish(phase)) {
+    return html`<section id="malgang" aria-labelledby="finish-title">
+  <h2 id="finish-title">Målgång</h2>
+  ${state ? html`<p class="field-error" role="alert">${state.error}</p>` : ""}
+  <p>Loppet startar ${formatSwedishDate(reg.eventStartsOn)}. Från och med då rapporterar du målgången här, när du har rest dig ur soffan. Då får du också ditt diplom.</p>
+</section>`;
+  }
+  const finished = reg.result?.status === "finished";
+  const values = state?.values ?? durationToInput(reg.result?.durationSeconds ?? null);
+  const time =
+    reg.result?.durationSeconds != null
+      ? formatDuration(reg.result.durationSeconds)
+      : "Ingen tid angiven";
+  const invalid = state ? html` aria-invalid="true" aria-describedby="finish-error"` : html``;
+  return html`<section id="malgang" aria-labelledby="finish-title">
+  <h2 id="finish-title">Målgång</h2>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>${finished ? "I mål" : "Pågående"}</dd></div>
+    ${finished ? html`<div><dt>Sluttid</dt><dd>${time}</dd></div>` : ""}
+  </dl>
+  ${
+    finished
+      ? html`<p>Grattis till fullföljt lopp! Diplomet finns bland utskrifterna nedan. Blev tiden fel? Ändra den här.</p>`
+      : html`<p>Du går i mål när du reser dig ur soffan. Rapportera det här${phase === "after" ? ", även nu i efterhand" : ""}. Sluttiden är frivillig och kontrolleras inte. Det orkar ingen.</p>`
+  }
+  <form method="post" action="${base}/malgang" class="form">
+    <input type="hidden" name="token" value="${token}">
+    <fieldset class="field${state ? " field--error" : ""}">
+      <legend>Sluttid <span class="optional">(valfritt)</span></legend>
+      <p class="hint" id="finish-hint">Lämna tomt om du inte tog tid. Högst ${HOURS_MAX} timmar.</p>
+      ${state ? html`<p class="field-error" id="finish-error" role="alert">${state.error}</p>` : ""}
+      <div class="time-fields">
+        <div><label for="finish-hours">Timmar</label>
+        <input id="finish-hours" name="hours" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${values.hours}"${invalid}></div>
+        <div><label for="finish-minutes">Minuter</label>
+        <input id="finish-minutes" name="minutes" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="${values.minutes}"${invalid}></div>
+      </div>
+    </fieldset>
+    <button type="submit" class="button">${finished ? "Spara ny sluttid" : "Rapportera målgång"}</button>
+  </form>
+</section>`;
+}
+
+export function renderConfirmation(
+  origin: string,
+  reg: RegistrationView,
+  token: string,
+  options: { finish?: FinishFormState; status?: number; now?: Date } = {},
+): Response {
+  const base = `/anmalan/${reg.publicId}`;
+  const privateLink = `${origin}${base}?token=${token}`;
   const pdf = (file: string) => `${base}/${file}.pdf?token=${token}`;
   const date = reg.eventDateLabel ?? formatSwedishDateRange(reg.eventStartsOn, reg.eventEndsOn);
+  const phase = racePhase(reg.eventStartsOn, reg.eventEndsOn, options.now);
+  const finished = reg.result?.status === "finished";
   const body = html`<div class="container stack">
 <section class="confirmation" aria-labelledby="confirmation-title">
   <p class="eyebrow">Anmälan bekräftad</p>
@@ -27,6 +103,8 @@ export async function confirmationPage(request: Request, env: Env, publicId: str
     ${reg.greeting ? html`<div><dt>Hälsning</dt><dd>${reg.greeting}</dd></div>` : ""}
   </dl>
 </section>
+
+${finishSection(reg, token, phase, options.finish)}
 
 <section aria-labelledby="link-title">
   <h2 id="link-title">Din privata länk</h2>
@@ -43,6 +121,11 @@ export async function confirmationPage(request: Request, env: Env, publicId: str
     <li><a class="button" href="${pdf("startbevis")}">Startbevis (PDF, A4)</a></li>
     <li><a class="button" href="${pdf("nummerlapp")}">Nummerlapp (PDF, A5)</a></li>
     <li><a class="button button--secondary" href="${pdf("gavobevis")}">Gåvobevis (PDF, A4)</a> <span class="hint">Om du ger bort startplatsen${reg.greeting ? ", med din hälsning" : ""}.</span></li>
+    ${
+      diplomaAvailable(finished, phase)
+        ? html`<li><a class="button" href="${pdf("diplom")}">Diplom (PDF, A4)</a>${finished ? "" : html` <span class="hint">Loppet är slut, men du ligger kvar. Diplomet intygar det.</span>`}</li>`
+        : html`<li class="hint">Diplomet finns här när du har rapporterat målgång.</li>`
+    }
   </ul>
 </section>
 
@@ -59,5 +142,7 @@ export async function confirmationPage(request: Request, env: Env, publicId: str
   </form>
 </section>
 </div>`;
-  return markPrivate(htmlResponse(page({ title: "Anmälan bekräftad", body })));
+  return markPrivate(
+    htmlResponse(page({ title: "Anmälan bekräftad", body }), { status: options.status ?? 200 }),
+  );
 }

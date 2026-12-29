@@ -1,9 +1,8 @@
-import { deleteRegistration, findRegistrationByPublicId } from "../db/registrations";
-import { digestsEqual, PUBLIC_ID_PATTERN, sha256Hex, TOKEN_PATTERN } from "../domain/tokens";
+import { deleteRegistration } from "../db/registrations";
 import { htmlResponse, isSameOriginPost, markPrivate, readSmallForm, textResponse } from "../http";
 import { html } from "../views/html";
 import { page } from "../views/layout";
-import { notFoundPrivate } from "./access";
+import { authorizeToken, notFoundPrivate } from "./access";
 
 /**
  * POST /anmalan/:publicId/radera (spec §5). The token comes in the form body (the
@@ -15,10 +14,9 @@ export async function deleteRegistrationRoute(request: Request, env: Env, public
   const form = await readSmallForm(request);
   if (!form) return textResponse("Unsupported or too large form", 413);
 
-  const token = form.get("token") ?? "";
-  if (!PUBLIC_ID_PATTERN.test(publicId) || !TOKEN_PATTERN.test(token)) return notFoundPrivate();
-  const reg = await findRegistrationByPublicId(env.DB, publicId);
-  if (!reg || !digestsEqual(await sha256Hex(token), reg.accessTokenHash)) return notFoundPrivate();
+  const access = await authorizeToken(env, publicId, form.get("token") ?? "");
+  if (!access) return notFoundPrivate();
+  const { reg, token } = access;
 
   if (form.get("confirm") !== "ja") {
     const back = `/anmalan/${reg.publicId}?token=${token}#radera`;

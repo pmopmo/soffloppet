@@ -9,19 +9,23 @@ export const styleLabel = (style: RegistrationView["style"]) =>
   style ? STYLE_LABELS[style] : "Bestäms på tävlingsdagen";
 
 /**
- * The single access check for everything behind a private link (confirmation page and PDFs):
- * the token must hash to this exact registration's stored hash. Returns null otherwise.
+ * The single access check for everything behind a private link: the token must hash to this
+ * exact registration's stored hash. Returns null otherwise.
  */
-export async function authorize(
-  request: Request,
+export async function authorizeToken(
   env: Env,
   publicId: string,
+  token: string,
 ): Promise<{ reg: RegistrationView; token: string } | null> {
-  const token = new URL(request.url).searchParams.get("token") ?? "";
   if (!PUBLIC_ID_PATTERN.test(publicId) || !TOKEN_PATTERN.test(token)) return null;
   const reg = await findRegistrationByPublicId(env.DB, publicId);
   if (!reg || !digestsEqual(await sha256Hex(token), reg.accessTokenHash)) return null;
   return { reg, token };
+}
+
+/** GET pages and PDFs carry the token in the query string. */
+export function authorize(request: Request, env: Env, publicId: string) {
+  return authorizeToken(env, publicId, new URL(request.url).searchParams.get("token") ?? "");
 }
 
 /** A wrong ID or token gets exactly the same answer, so nothing leaks about which exists. */

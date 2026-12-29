@@ -6,6 +6,7 @@ import { confirmationPage } from "./routes/confirmation";
 import { deleteRegistrationRoute } from "./routes/delete";
 import { errorPage, notFoundPage } from "./routes/errors";
 import { eventPage } from "./routes/event";
+import { reportFinishRoute } from "./routes/finish";
 import { homePage } from "./routes/home";
 import { pdfDownload } from "./routes/pdf";
 import { privacyPage } from "./routes/privacy";
@@ -56,6 +57,12 @@ const routes: Route[] = [
     method: "GET",
     pattern: new URLPattern({ pathname: "/anmalan/:publicId/:file.pdf" }),
     handler: (r, env, p) => pdfDownload(r, env, p.publicId ?? "", p.file ?? ""),
+    limiter: "PRIVATE_LIMITER",
+  },
+  {
+    method: "POST",
+    pattern: new URLPattern({ pathname: "/anmalan/:publicId/malgang" }),
+    handler: (r, env, p) => reportFinishRoute(r, env, p.publicId ?? ""),
     limiter: "PRIVATE_LIMITER",
   },
   {

@@ -418,3 +418,16 @@ button.button {
     color: #000;
   }
 }
+
+/* Finishing time: two short number fields side by side */
+.time-fields {
+  display: flex;
+  gap: var(--space-4);
+}
+.time-fields label {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+.field .time-fields input[type="text"] {
+  width: 6rem;
+}

@@ -13,20 +13,20 @@ export function privacyPage(env: Env): Response {
 <p class="lead">Kort version: vi sparar så lite som möjligt, bara så länge loppet behöver det, och du kan radera din anmälan själv.</p>
 
 <h2>Vilka uppgifter sparas?</h2>
-<p>När du anmäler någon sparar vi deltagarens namn, vald klass och stil, en eventuell hälsning till gåvobeviset, startnumret och när anmälan gjordes. Det är allt.</p>
+<p>När du anmäler någon sparar vi deltagarens namn, vald klass och stil, en eventuell hälsning till gåvobeviset, startnumret och när anmälan gjordes. Om du rapporterar målgång sparar vi också att deltagaren har gått i mål och en eventuell sluttid. Det är allt.</p>
 <p>Vi frågar inte efter e-post, telefonnummer eller adress. Det finns inga konton, inga cookies, ingen statistik och inga spårare från andra företag.</p>
 
 <h2>Varför?</h2>
-<p>För att kunna visa din anmälan och skapa startbevis, nummerlapp och gåvobevis. Uppgifterna används inte till något annat, säljs inte och visas aldrig i någon offentlig lista.</p>
+<p>För att kunna visa din anmälan och skapa startbevis, nummerlapp, gåvobevis och diplom. Uppgifterna används inte till något annat, säljs inte och visas aldrig i någon offentlig lista.</p>
 
 <h2>Den privata länken</h2>
-<p>Efter anmälan får du en privat länk. Den är enda sättet att se anmälan igen. Vi sparar bara ett kontrollvärde av länkens hemliga del, inte själva länken, och vi kan därför inte skicka den till dig igen. Den som har länken kan se och radera anmälan, så dela den bara med den du vill.</p>
+<p>Efter anmälan får du en privat länk. Den är enda sättet att se anmälan igen. Vi sparar bara ett kontrollvärde av länkens hemliga del, inte själva länken, och vi kan därför inte skicka den till dig igen. Den som har länken kan se anmälan, rapportera målgång och radera anmälan, så dela den bara med den du vill.</p>
 
 <h2>Hur länge?</h2>
 <p>Anmälningar raderas automatiskt ${days} dagar efter att loppet har avslutats. Raderade uppgifter finns kvar i databasens återställningshistorik i högst 7 dagar och försvinner sedan helt.</p>
 
 <h2>Radera din anmälan</h2>
-<p>Öppna din privata länk och välj <strong>Radera anmälan</strong> längst ned på sidan. Anmälan och namnet tas bort direkt.</p>
+<p>Öppna din privata länk och välj <strong>Radera anmälan</strong> längst ned på sidan. Anmälan, namnet och ett eventuellt resultat tas bort direkt.</p>
 ${
   contact
     ? html`<p>Har du tappat bort länken? Skriv till <a href="mailto:${contact}">${contact}</a> med deltagarens namn, lopp och startnummer så hjälper vi dig.</p>`
