@@ -6,15 +6,13 @@ the commands are in `app/DEPLOY.md`.
 
 ## Before the first deploy (blocking launch)
 
-- [ ] **Email Routing for kontakt@soffloppet.se.** The address is now on `/integritet`, but
-      the zone has a null MX, so mail bounces until you set up Cloudflare Email Routing (free)
-      and forward it to your mailbox. Steps: *DEPLOY.md §0.2.*
+- [x] **Email Routing for kontakt@soffloppet.se.** Set up; a test mail was forwarded and
+      arrived (2026-12-29 17:36). *DEPLOY.md §0.2.*
 - [ ] **Vårslöheten dates.** Seeded as 13–14 March 2027 (my default). Change
       `app/seed/varsloheten-2027.sql` before seeding production if you want other dates, and
       read the race description there.
-- [ ] **Rate limiter.** Still no official price (checked 2026-12-29). On Workers Free nothing
-      can be charged; if staging refuses the binding, remove the `ratelimits` blocks.
-      *DEPLOY.md §0.1.*
+- [x] **Rate limiter.** Staging accepted both bindings on Workers Free (REGISTER 10/60s,
+      PRIVATE 60/60s) on 2026-12-29. *DEPLOY.md §0.1.*
 - [x] Privacy text read; 90-day retention confirmed (2026-12-29).
 - [x] PDFs checked in real viewers and printed; gift QR code scanned (2026-12-29).
 - [x] Diploma and "Målgång" texts and defaults approved (2026-12-29).
@@ -27,8 +25,9 @@ missing. *DEPLOY.md §1.*
 - [x] `wrangler login`; create the D1 databases `soffloppet-app-staging` and `soffloppet-app-prod`
       (done 2026-12-29, WEUR); IDs put into `app/wrangler.jsonc` by Claude (PR `chore/d1-ids`).
       *DEPLOY.md §1.*
-- [ ] Staging: check, e2e, preflight, migrate, seed (3 files), deploy, then the acceptance
-      checklist. *DEPLOY.md §2, §6.*
+- [x] Staging: check, e2e, preflight, migrate, seed (3 files), deploy (`be34b73`,
+      2026-12-29). *DEPLOY.md §2.*
+- [ ] Staging acceptance checklist (incl. the phone part); report the result. *DEPLOY.md §6.*
 - [ ] Production: preflight, migrate, seed (3 files), note a Time Travel bookmark. *DEPLOY.md §3.*
 - [ ] Cut-over: **first** remove the custom domains `soffloppet.se` and `www.soffloppet.se`
       from the placeholder Worker `soffloppet` (it holds both since 2026-12-29), uncomment `routes` in `env.production`, preflight, deploy; check `/healthz`, the
