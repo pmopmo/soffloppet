@@ -11,7 +11,8 @@ QR code checked in real viewers and on paper, diploma texts approved, `CONTACT_E
 `kontakt@soffloppet.se` for staging and production, www → apex redirect built, Vårslöheten 2027
 seeded. Left:
 
-1. **Rate Limiting binding.** Cloudflare's docs still don't state a price (checked
+1. **Rate Limiting binding.** _Resolved 2026-12-29: staging accepted both bindings on
+   Workers Free._ Background: Cloudflare's docs still don't state a price (checked
    2026-12-29). A Workers **Free** account has no billing, so it can't be charged; the worst
    case is that the deploy is refused. Staging shows that. If it is refused, delete the
    `ratelimits` blocks of that environment in `wrangler.jsonc` (the app runs without them).
@@ -26,6 +27,7 @@ seeded. Left:
    - Test: send a mail to kontakt@soffloppet.se from another account.
 
    Until this works, the address on `/integritet` leads nowhere: set it up before production.
+   _Done 2026-12-29: a test mail was forwarded and arrived._
 3. **Vårslöheten dates:** seeded as **13–14 March 2027** (`seed/varsloheten-2027.sql`, a
    default). Change them in that file _before_ seeding production if you want other dates.
 
@@ -64,6 +66,9 @@ npx wrangler deploy --env staging
 ```
 
 Staging is served on `soffloppet-app-staging.<your-subdomain>.workers.dev` only.
+A brand-new Worker can answer 404 or Cloudflare "error code: 1042" for a couple of minutes
+after its first deploy while it propagates (seen on 2026-12-29). Wait and retry before
+debugging; act only if it persists.
 Then go through the **acceptance checklist** (section 6) on staging.
 
 ## 3. Production and cut-over
