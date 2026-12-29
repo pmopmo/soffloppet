@@ -24,13 +24,14 @@ the commands are in `app/DEPLOY.md`.
 Run `npm run preflight -- staging|production` before each deploy; it stops on anything
 missing. *DEPLOY.md §1.*
 
-- [ ] `wrangler login`; create the D1 databases `soffloppet-app-staging` and `soffloppet-app-prod`;
-      paste their IDs into `app/wrangler.jsonc`; `npm run types`; commit. *DEPLOY.md §1.*
+- [x] `wrangler login`; create the D1 databases `soffloppet-app-staging` and `soffloppet-app-prod`
+      (done 2026-12-29, WEUR); IDs put into `app/wrangler.jsonc` by Claude (PR `chore/d1-ids`).
+      *DEPLOY.md §1.*
 - [ ] Staging: check, e2e, preflight, migrate, seed (3 files), deploy, then the acceptance
       checklist. *DEPLOY.md §2, §6.*
 - [ ] Production: preflight, migrate, seed (3 files), note a Time Travel bookmark. *DEPLOY.md §3.*
-- [ ] Cut-over: take **both** `soffloppet.se` and `www.soffloppet.se` off the placeholder
-      Worker, uncomment `routes` in `env.production`, preflight, deploy; check `/healthz`, the
+- [ ] Cut-over: **first** remove the custom domains `soffloppet.se` and `www.soffloppet.se`
+      from the placeholder Worker `soffloppet` (it holds both since 2026-12-29), uncomment `routes` in `env.production`, preflight, deploy; check `/healthz`, the
       www redirect and Always Use HTTPS; run the checklist again. *DEPLOY.md §3.*
 - [ ] In launch week, look at the dashboard metrics: CPU per request (gift certificate with QR
       code is the heaviest, ≈1 ms measured locally), errors, daily limits, and that the daily

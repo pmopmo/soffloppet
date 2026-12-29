@@ -3,7 +3,9 @@
 Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "results + diploma" done (2026-12-29). Launch prep done 2026-12-29: ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
 
 ## Resume here (next session)
-- **Inbox: handled up to #0002** (2026-12-29: switch to the GitHub PR workflow; commit the owner's new `.claude/settings.json`).
+- **Inbox: handled up to #0004** (2026-12-29: #0001–0002 GitHub PR workflow, merged as PR #1; #0003 sync after merge; #0004 put the D1 IDs into `wrangler.jsonc`).
+- **D1 IDs (2026-12-29):** the owner created `soffloppet-app-staging` and `soffloppet-app-prod` (WEUR); their IDs are in `app/wrangler.jsonc`. `npm run preflight -- staging` passes with no blocking problems; production only warns about the commented-out routes (expected until cut-over). Next: the owner merges, then deploys staging (DEPLOY.md §2). Email Routing is set up and syncing; the owner ticks it after a test mail.
+- **Placeholder Worker:** `soffloppet` now holds `soffloppet.se` and `www.soffloppet.se` as custom domains and is deployed from the owner's own folder, outside this repo. DEPLOY.md §3 says to remove both domains from it first.
 - **GitHub (2026-12-29):** the repo is on GitHub (public, `pmopmo/soffloppet`). All changes now go through a branch + PR; the owner merges. See CLAUDE.md "Hard rules".
 - **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (115 tests), and `npm run e2e` is green (49 browser tests, 3 skipped). Launch prep is done; what's left is the owner's (Email Routing, D1 IDs, deploy). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
 - **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work. (On 2026-12-29 the owner chose the next stage without saying which tasks were done.)
