@@ -38,6 +38,8 @@ npx wrangler d1 create soffloppet-app-staging
 npx wrangler d1 create soffloppet-app-prod
 ```
 
+_Done 2026-12-29: both databases exist (WEUR) and their IDs are in `wrangler.jsonc`._
+
 Paste each printed `database_id` into `wrangler.jsonc` (`env.staging` and `env.production`;
 the top-level all-zero ID is local-only and stays as it is). Then `npm run types` and
 `npm run check`, and commit.
@@ -80,8 +82,11 @@ race, and the home page features Vårslöheten.
 
 Cut-over (both hosts move from the placeholder Worker to the app):
 
-1. In the Cloudflare dashboard, remove the custom domains `soffloppet.se` **and**
-   `www.soffloppet.se` from the placeholder Worker (`soffloppet`, deployed from the repo root).
+1. **First**, in the Cloudflare dashboard (_Workers & Pages → `soffloppet` → Settings →
+   Domains & Routes_), remove the custom domains `soffloppet.se` **and** `www.soffloppet.se`
+   from the placeholder Worker `soffloppet` (since 2026-12-29 it holds both as custom domains;
+   it is deployed from your own folder, outside this repo). A hostname can belong to only one
+   Worker, so the app's deploy fails until both are removed. Expect a short gap until step 3.
 2. In `app/wrangler.jsonc`, uncomment `routes` under `env.production` (both hosts).
 3. `npm run preflight -- production` (now without the routes warning), commit, then
    `npx wrangler deploy --env production`.
