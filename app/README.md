@@ -43,7 +43,7 @@ After changing `wrangler.jsonc`, run `npm run types` and commit `worker-configur
 src/index.ts      router, rate limits, error handling, daily retention cron
 src/ratelimit.ts  best-effort per-visitor rate limiting
 src/http.ts       response helpers, security headers, cache rules
-src/domain/       pure logic (dates in Swedish time, registration window)
+src/domain/       pure logic (dates in Swedish time, registration window, results/finish time)
 src/db/           D1 queries
 src/routes/       page handlers
 src/views/        HTML templating (auto-escaping) and the page layout
@@ -63,6 +63,8 @@ tests/            Vitest tests (workerd + local D1)
 | `GET /lopp/:slug/anmalan`        | Registration form (private: carries the future access token)            |
 | `POST /lopp/:slug/anmalan`       | Validates, allocates a bib atomically, then 303 to the private link     |
 | `GET /anmalan/:publicId?token=…` | Private confirmation page (`no-store`, `noindex`)                       |
+| `POST /anmalan/:publicId/malgang`| Reports (or corrects) the finish with an optional time (token in body)  |
+| `GET /anmalan/:publicId/:file.pdf`| startbevis, nummerlapp, gavobevis, diplom (diplom after finish/race end)|
 | `POST /anmalan/:publicId/radera` | Deletes the registration for good (token in the form body + ticked box) |
 | `GET /integritet`                | Privacy, retention and deletion policy                                  |
 | `GET /healthz`                   | Health check (queries D1)                                               |
@@ -73,7 +75,8 @@ registrations `RETENTION_DAYS` (90) after their race ended.
 
 ## PDFs
 
-The PDFs are a prebuilt template plus a per-request text layer (no PDF library at runtime):
+The PDFs (start certificate, bib, gift certificate, diploma) are a prebuilt template plus a
+per-request text layer (no PDF library at runtime):
 
 - `fonts/`: Latin subsets of Inter (OFL, `fonts/OFL.txt`); originals in `fonts/source/`.
   Rebuild with `scripts/subset-fonts.sh` (needs fonttools, see the script header).

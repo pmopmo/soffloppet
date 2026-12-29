@@ -12,7 +12,7 @@ Run all commands from `app/`.
 | 2   | **Set `CONTACT_EMAIL`** in `env.production.vars` (and staging if you like). Shown on `/integritet` for people who lost their private link.                                                                                                                                                                    | Spec §5: deletion contact before launch. |
 | 3   | **Read `/integritet`** (the privacy text, `src/routes/privacy.ts`). It says Cloudflare processes the data for us, retention is `RETENTION_DAYS` (90) after the race ends, and backups disappear within 7 days. Add who runs the site if you want to be named.                                                 | It's your promise to visitors.           |
 | 4   | Retention: 90 days after the race (`RETENTION_DAYS`). Change it if you prefer.                                                                                                                                                                                                                                | Default chosen by Claude.                |
-| 5   | Open the PDFs in Adobe Reader, Preview/iOS and Chrome, and do one black-and-white print (A4 start certificate, A5 bib fitted to A4).                                                                                                                                                                          | Not possible to test here.               |
+| 5   | Open the PDFs in Adobe Reader, Preview/iOS and Chrome, and do one black-and-white print (A4 start certificate and diploma, A5 bib fitted to A4).                                                                                                                                                                          | Not possible to test here.               |
 
 ## 1. One-time setup
 
@@ -115,6 +115,8 @@ report nothing to apply. CI runs the drill on every push.
 - [ ] The private link opens the registration in another browser; changing one character in
       the token gives "Anmälan hittades inte".
 - [ ] Download start certificate, bib and gift certificate: open and print one (A4/A5, black and white).
+- [ ] Report a finish with a time on the private page: status "I mål", the diploma downloads
+      and shows the time. (Only possible while the race is on or afterwards.)
 - [ ] Two registrations from two devices at the same time get different bib numbers.
 - [ ] Delete a test registration through its link: the link and PDFs stop working.
 - [ ] `/integritet` shows your contact address.
@@ -148,7 +150,7 @@ money. Watch the dashboard metrics in launch week.
 
 ## What was tested locally
 
-`npm run check` (lint, types, 88 tests on workerd + local D1 incl. rate limiting, deletion,
-retention and cron), `npm run pdf:samples`, `npm run db:restore-drill`, and a manual run on
+`npm run check` (lint, types, 102 tests on workerd + local D1 incl. rate limiting, deletion,
+retention, cron, finish reports and the diploma), `npm run pdf:samples`, `npm run db:restore-drill`, and a manual run on
 `wrangler dev`. Not tested: anything on Cloudflare itself (real rate-limit counters, cron
 timing, custom domain, Time Travel, remote export).

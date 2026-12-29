@@ -1,6 +1,6 @@
 # Soffloppet: tasks for the owner
 
-Last updated: 2026-12-18. Things only you can do or decide. Tick them off here, or tell Claude
+Last updated: 2026-12-29. Things only you can do or decide. Tick them off here, or tell Claude
 Code next session and it updates this file. The background for each item is in `PROGRESS.md`;
 the commands are in `app/DEPLOY.md`.
 
@@ -15,7 +15,7 @@ the commands are in `app/DEPLOY.md`.
 - [ ] **Privacy text.** Read `/integritet` (`app/src/routes/privacy.ts`) and add who runs the
       site if you want to be named.
 - [ ] **Retention.** Confirm 90 days after the race ends (`RETENTION_DAYS`), or pick another number.
-- [ ] **PDFs in real viewers.** Open start certificate, bib and gift certificate in Adobe
+- [ ] **PDFs in real viewers.** Open start certificate, bib, gift certificate and diploma in Adobe
       Reader, Preview/iOS and Chrome, and do one black-and-white test print (the A5 bib is
       printed on A4 with "fit to page"). Sample PDFs: `cd app && npm run pdf:samples` →
       `app/dist/pdf-samples/`.
@@ -38,6 +38,12 @@ the commands are in `app/DEPLOY.md`.
       are needed: CI only checks, it never deploys.
 
 ## Decisions you may want to revisit (defaults are in place)
+
+- [ ] **Diploma and "Målgång" (new 2026-12-29).** Try it locally: register, report a finish
+      on the private page, download the diploma (`app/dist/pdf-samples/diplom*.png` shows both
+      versions). Check the jokes and the defaults: optional self-reported time; everyone gets a
+      "Pågående" diploma once the race is over; every finisher is "Delad förstaplats"; no undo
+      of a finish. *PROGRESS.md, stage 5 decisions.*
 
 - [ ] **Organiser name on the live placeholder.** `site/index.html` (lines 23 and 102) still says
       "Svenska Soffsportförbundet". Claude Code must not touch `site/`. Change it yourself, or
@@ -68,7 +74,8 @@ The page is not built and waits for your go-ahead. Before it goes public:
 
 ## Next with Claude Code (when you come back)
 
-Stages 1–4 of the spec are done. The spec's stage 5 (diplomas, results, several events per
-year, returning participants, accounts, public result lists with consent) is "later": say which
-part, if any, you want next. Other options: the archive page (after the decisions above), the
-design choice, or fixes after your staging test.
+Stages 1–4 are done, plus "results + diploma" from stage 5. The other stage 5 parts are open if
+you want them: several events per year (small), public results with consent (needs moderation
+and privacy decisions), accounts / returning participants (large; decision memo first). Other
+options: the archive page (after the decisions above), the design choice, or fixes after your
+staging test.

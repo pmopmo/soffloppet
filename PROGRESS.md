@@ -1,12 +1,12 @@
 # Soffloppet app: progress
 
-Last updated: 2026-12-18. **Status: stage 4 done (2026-12-17). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
+Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "results + diploma" done (2026-12-29). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
 
 ## Resume here (next session)
-- **Where things stand (2026-12-18):** spec stages 1–4 are done and committed; the working tree is clean. `cd app && npm run check` is green (88 tests). Nothing is deployed.
-- **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work.
-- **Local state:** the local D1 was reset on 2026-12-18 (seed only: 1 open race + 32 historical, no registrations). The dev server is not running between sessions. Start it with `cd app && npm run dev` (http://127.0.0.1:8787).
-- **Nothing is waiting on Claude.** Next work is the owner's choice: stage 5 items, the "Historiska resultat" page (after the archive decisions), the design choice, or fixes after staging.
+- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (102 tests). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
+- **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work. (On 2026-12-29 the owner chose the next stage without saying which tasks were done.)
+- **Local state:** the local D1 holds the seed only (1 open race + 32 historical, no registrations). Start the dev server with `cd app && npm run dev` (http://127.0.0.1:8787).
+- **Nothing is waiting on Claude.** Remaining stage 5 parts (several events per year, public results with consent, accounts) were offered on 2026-12-29; the owner picked only results + diploma. Other options: the archive page (after the archive decisions), the design choice, or fixes after staging.
 - **Owner's working style so far:** short instructions; wants to *see* options rendered before choosing (the PDF samples page worked well); approves proposals in bulk; cares about the alt text and the jokes' tone.
 
 ## Done
@@ -34,6 +34,36 @@ Last updated: 2026-12-18. **Status: stage 4 done (2026-12-17). Ready for the own
 - **Stage 4 (2026-12-17):** rate limiting, deletion via the private link, a privacy page,
   automatic retention, staging/production environments, a tested backup/restore drill, an
   accessibility pass and the owner's runbook `app/DEPLOY.md`. 88 tests now.
+
+- **Stage 5, part "results + diploma" (2026-12-29, owner's pick):** a participant reports
+  their finish through the private link (optional, self-reported time), and gets a diploma PDF.
+  102 tests now.
+
+## Stage 5 (part): results and diploma
+### What is built
+- **"Målgång" section on the private page** (`/anmalan/:publicId`), between the booking facts and the private link:
+  - *Before the race's first day* (Swedish time): only "Loppet startar 26 december …"; no form.
+  - *From the first day on*: status **Pågående**, plus a form with an optional finishing time (hours 0–999, minutes 0–59, digits only; both empty = "Ingen tid angiven"). Copy: "Du går i mål när du reser dig ur soffan … Sluttiden är frivillig och kontrolleras inte. Det orkar ingen."
+  - *After a finish*: status **I mål** with the time, and the same form to correct it ("Spara ny sluttid").
+- **`POST /anmalan/:publicId/malgang`**: token in the form body (like deletion), same-origin check, the private rate limiter. Success is a 303 back to the private page (`#malgang`). An invalid time re-renders the page with the error (422, values kept and escaped); before the start it returns 409; wrong or other tokens get the usual 404.
+- **Storage:** one `results` row per registration (`status = 'finished'`, `duration_seconds` nullable), written with an upsert on `registration_id`. Event, participant and class are copied from the registration in the same statement. No migration: the table has existed since 0001. Deletion and the retention purge already removed results, and both are now tested with real results.
+- **Diploma (`/anmalan/:publicId/diplom.pdf`, A4)** in the same template family and with the same approach (prebuilt template plus text layer). It shows the name, "har fullföljt" + race + date, class, style, bib, finishing time, "Placering: Delad förstaplats", and distance 0 meter. Small print: "Resultatet är självrapporterat och har inte kontrollerats av tävlingsledningen. Det orkar ingen." Signature, the "GODKÄND I EFTERHAND" stamp and the fiction footer.
+- **Who gets a diploma:** anyone who reported a finish, plus **everyone once the race is over**. Those who never reported get the "still on the sofa" version: "befinner sig fortfarande i …", time "Pågående", placing "Ej fastställd". Before that, the diploma URL gives a private "Diplomet är inte klart än" 404.
+- **Privacy page** updated: a finish report and time are stored; they're deleted with the registration.
+
+### What is verified
+- `npm run check` green: 102 tests (14 new: phase boundaries incl. Swedish midnight, time validation incl. non-ASCII digits, formatting, the form in every phase, 303/422/409/404/403 cases, the upsert keeping one row, the diploma's text layer for finished, no-time and Pågående, deletion and retention with results, the historical archive untouched). The diploma is in the PDF render test (parsed back with pdf-lib, A4) and in the "no slot ever overflows" test.
+- `npm run pdf:samples`: two diploma samples (normal; long name + Pågående) validated with poppler, and I inspected the PNG renders. A long name wraps onto two lines without overlapping.
+- On `wrangler dev`: register → page shows Pågående and the form → diploma 404 → bad time 422 → finish 303 → page shows "I mål · 26 tim 5 min" and the diploma link → diploma 200, and `pdftotext` shows the name, time and class. The dev log has paths only, no tokens. The test registration was deleted afterwards.
+- **Not verified:** the diploma in Adobe Reader, Preview/iOS and Chrome, and on paper (same open item as the other PDFs).
+
+### Decisions (defaults; the owner can change them)
+- **Self-reported, optional time, never checked.** This matches docs/01 ("rekord som ingen orkar kontrollera"). There's no start time to measure from, and asking for one would be more admin than the joke needs.
+- **Finish reporting opens on the first race day and never closes** (late reports welcome) until the retention purge removes the registration.
+- **Everyone gets a diploma once the race is over**, as "Pågående" if they never got up. That uses docs/01's "Pågående" result.
+- **"Delad förstaplats" for every finisher:** there are no rankings or public lists (FR-07), so the placing is a joke line on a private PDF only.
+- **No "undo finish" button.** The time can be corrected or cleared, but the status stays "I mål". It's simpler, and a mistaken finish harms nobody. Deleting the registration is still possible.
+- **Nothing public:** results appear only behind the private link and on the participant's own PDF. `publication_consent` stays unused.
 
 ## Stage 4: hardening and launch prep
 ### What is built
@@ -231,6 +261,7 @@ Everything that needs Cloudflare is in **`app/DEPLOY.md`**: decisions before lau
 Before launch, in short:
 - Check that the Rate Limiting binding is free on your plan, or remove it (see DEPLOY.md §0).
 - Set `CONTACT_EMAIL`, read the privacy text, and confirm the 90-day retention.
-- Open the PDFs in your viewers and do a test print.
+- Open the PDFs (now including the diploma) in your viewers and do a test print.
+- Read the diploma and "Målgång" texts (tone check).
 - Archive page (not built): decide on arkiv-027's licence and the real/private people and images listed under risks.
 - Add a git remote and push when you want CI to run. No CI secrets are needed (CI doesn't deploy).
