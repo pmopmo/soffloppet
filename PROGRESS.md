@@ -3,7 +3,7 @@
 Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "results + diploma" done (2026-12-29). Ready for the owner's deploy to staging (`app/DEPLOY.md`). Not deployed; Claude Code cannot.**
 
 ## Resume here (next session)
-- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (110 tests). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
+- **Where things stand (2026-12-29):** spec stages 1–4 plus the stage 5 part "results + diploma" are done and committed. `cd app && npm run check` is green (110 tests), and `npm run e2e` is green (49 browser tests, 3 skipped). Nothing is deployed. No new migration: the `results` table from 0001 is used as it was.
 - **The owner's to-do list is `OWNER-TASKS.md`** (launch blockers, deploy steps, decisions, archive questions). Ask the owner what's ticked off before starting new work. (On 2026-12-29 the owner chose the next stage without saying which tasks were done.)
 - **Local state:** the local D1 holds the seed only (1 open race + 32 historical, no registrations). Start the dev server with `cd app && npm run dev` (http://127.0.0.1:8787).
 - **Nothing is waiting on Claude.** Remaining stage 5 parts (several events per year, public results with consent, accounts) were offered on 2026-12-29; the owner picked only results + diploma. Other options: the archive page (after the archive decisions), the design choice, or fixes after staging.
@@ -64,6 +64,15 @@ Last updated: 2026-12-29. **Status: stage 4 done (2026-12-17); stage 5 part "res
 - **"Delad förstaplats" for every finisher:** there are no rankings or public lists (FR-07), so the placing is a joke line on a private PDF only.
 - **No "undo finish" button.** The time can be corrected or cleared, but the status stays "I mål". It's simpler, and a mistaken finish harms nobody. Deleting the registration is still possible.
 - **Nothing public:** results appear only behind the private link and on the participant's own PDF. `publication_consent` stays unused.
+
+## Browser tests (Playwright, 2026-12-29, owner's request)
+- **What:** `@playwright/test` (dev dependency) runs real **Chromium and Firefox**, each at desktop size and at a **390×844 mobile viewport** (4 projects; Chromium mobile also emulates touch). **No WebKit:** it lacks system libraries on the owner's machine. Browsers were installed with `npx playwright install chromium firefox`, without root (`~/.cache/ms-playwright`). Never `install-deps` or sudo on this machine.
+- **Server:** the Playwright config starts `scripts/e2e-server.sh` (`webServer`), which builds a **fresh throwaway local D1** in `.wrangler/e2e-state` (migrations, both seeds, race dates moved to 2000–2099 so the tests don't expire on 1 January) and runs `wrangler dev` on **127.0.0.1:8788**. The owner's dev server (8787) and its data are untouched. Each test sends its own random `CF-Connecting-IP` (wrangler dev passes it to the rate limiter), so parallel tests don't share a visitor's limit.
+- **Covered (13 tests × 4 projects, 49 run, 3 skipped):** home → race → form → confirmation (åäö, bib, private link field); server-side errors with the summary link moving focus to the field; the browser blocking an empty form; the three PDFs downloaded behind the link; reporting a finish (an invalid time, then a valid one) and downloading the diploma; deletion, with the link dead afterwards; a changed token giving the same 404; every public page with one h1, header/main/footer, the fiction notice in the footer and **no horizontal scrolling**; a visible focus ring on the first Tab (Chromium desktop only: Firefox's Tab-to-link depends on OS settings, and phones have no keyboard).
+- **Proven to catch real bugs:** with the old Origin check put back temporarily, the registration test fails in all 4 projects.
+- **Output:** screenshots (full-page for the public pages) and traces for every test in `app/test-results/` (gitignored, overwritten each run). Open a trace with `npx playwright show-trace app/test-results/<test>/trace.zip`.
+- **CI:** a separate `e2e` job in `.github/workflows/ci.yml` installs the browsers with `--with-deps` (on the CI runner only) and uploads screenshots, traces and the HTML report as an artifact (kept 7 days).
+- **Not covered:** WebKit/Safari and real phones (owner); the PDF viewers themselves (the tests only check the responses).
 
 ### Private link as QR code on the gift certificate (2026-12-29, owner's request)
 - **Why:** the gift recipient couldn't report a finish or get the diploma: only the giver had the private link. The gift certificate now carries the link as a **QR code** (105 pt, about 37 mm) with the full link in small text underneath, and the caption "Skanna koden för att rapportera målgång och hämta nummerlapp och diplom. Den som har koden kan se, ändra och radera anmälan." Only the gift certificate gets it; the start certificate, bib and diploma don't (a test checks this).
@@ -250,6 +259,9 @@ npm run seed:generate   # after content/historiska-lopp/soffloppet.json changes
 npm run check      # lint, type check, tests, build
 npm run db:restore-drill   # backup + restore test (local D1)
 npm run pdf:samples        # sample PDFs + PNG previews in dist/pdf-samples/
+npm run e2e:install        # once: Playwright's chromium + firefox (no root, no webkit)
+npm run e2e                # browser tests on 127.0.0.1:8788 with a throwaway D1
+                           # screenshots + traces: test-results/ ; one browser: npx playwright test --project=firefox-mobile
 ```
 More details are in `app/README.md`.
 
