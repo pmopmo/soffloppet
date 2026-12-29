@@ -56,18 +56,18 @@ tests/            Vitest tests (workerd + local D1)
 
 ## Routes
 
-| Route                            | What it does                                                            |
-| -------------------------------- | ----------------------------------------------------------------------- |
-| `GET /`                          | Home page with the featured race                                        |
-| `GET /lopp/:slug`                | Event page (races only; drafts and historical entries give 404)         |
-| `GET /lopp/:slug/anmalan`        | Registration form (private: carries the future access token)            |
-| `POST /lopp/:slug/anmalan`       | Validates, allocates a bib atomically, then 303 to the private link     |
-| `GET /anmalan/:publicId?token=…` | Private confirmation page (`no-store`, `noindex`)                       |
-| `POST /anmalan/:publicId/malgang`| Reports (or corrects) the finish with an optional time (token in body)  |
-| `GET /anmalan/:publicId/:file.pdf`| startbevis, nummerlapp, gavobevis, diplom (diplom after finish/race end)|
-| `POST /anmalan/:publicId/radera` | Deletes the registration for good (token in the form body + ticked box) |
-| `GET /integritet`                | Privacy, retention and deletion policy                                  |
-| `GET /healthz`                   | Health check (queries D1)                                               |
+| Route                              | What it does                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| `GET /`                            | Home page with the featured race                                         |
+| `GET /lopp/:slug`                  | Event page (races only; drafts and historical entries give 404)          |
+| `GET /lopp/:slug/anmalan`          | Registration form (private: carries the future access token)             |
+| `POST /lopp/:slug/anmalan`         | Validates, allocates a bib atomically, then 303 to the private link      |
+| `GET /anmalan/:publicId?token=…`   | Private confirmation page (`no-store`, `noindex`)                        |
+| `POST /anmalan/:publicId/malgang`  | Reports (or corrects) the finish with an optional time (token in body)   |
+| `GET /anmalan/:publicId/:file.pdf` | startbevis, nummerlapp, gavobevis, diplom (diplom after finish/race end) |
+| `POST /anmalan/:publicId/radera`   | Deletes the registration for good (token in the form body + ticked box)  |
+| `GET /integritet`                  | Privacy, retention and deletion policy                                   |
+| `GET /healthz`                     | Health check (queries D1)                                                |
 
 Registration posts (10/min) and everything under `/anmalan/` (60/min) are rate-limited per
 visitor with the Workers Rate Limiting binding (`src/ratelimit.ts`). A daily cron job deletes
